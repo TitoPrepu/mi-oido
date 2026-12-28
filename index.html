@@ -48,7 +48,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px}hea
 #mark{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);font-size:1.4rem;vertical-align:middle;margin-right:6px}
 #mark.on{background:#ffd21f;border-color:#d9a400;color:#17222e}
 .node button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#tools{display:flex;align-items:center;gap:6px;white-space:nowrap}.int{--type:#2f80d8}.ch{--type:#e4572e}.sc{--type:#8b4fc9}
+#tools{display:flex;align-items:center;gap:6px;white-space:nowrap}.int{--type:#f2b705}.ch{--type:#e4572e}.sc{--type:#8b4fc9}
 .node.int button,.node.ch button,.node.sc button{position:relative;border:5px solid var(--type)}
 .node i,.legend i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--type);color:#fff;font-style:normal;font-weight:700;font-size:.9rem}
 .node i{position:absolute;right:-12px;top:-8px}.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:12px 0;font-size:.85rem}.legend span{display:flex;align-items:center;gap:4px}
@@ -78,8 +78,8 @@ header button{white-space:nowrap}header:has(#tools:not([hidden])){flex-wrap:wrap
 #info{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px 0;font-size:1.8rem;font-weight:700}
 #info .off{filter:grayscale(1);opacity:.4}
 #home .daily{padding:30px 20px;font-size:1.45rem;font-weight:800;background:var(--acc);border-color:var(--acc);color:var(--bg)}
-#home .abs-c{border:2px solid var(--ok);border-bottom-width:7px}
-#home .rel-c{background:linear-gradient(90deg,#2f80d8 33%,#e4572e 33% 66%,#8b4fc9 66%) bottom/100% 7px no-repeat var(--key)}
+.abs-c{background:linear-gradient(var(--ok),var(--ok)) bottom/100% 7px no-repeat var(--key)}
+.rel-c{background:linear-gradient(90deg,#f2b705 33%,#e4572e 33% 66%,#8b4fc9 66%) bottom/100% 7px no-repeat var(--key)}
 .steps{display:flex;gap:6px;margin:10px 0 0;font-size:.75rem;font-weight:600}.steps span{flex:1}.steps i{display:block;height:8px;border-radius:8px;margin-bottom:3px;background:var(--line)}.steps .y i{background:var(--ok)}.steps .na{opacity:.45}
 .daily .steps i{background:#8888}.daily .steps .y i{background:#ffd21f}
 #segs{display:flex;gap:4px;margin:8px 0}#segs i{flex:1;height:10px;border-radius:6px;background:var(--line)}#segs .y{background:var(--ok)}#segs .x{background:var(--bad)}
@@ -115,10 +115,39 @@ header button,nav button{min-height:40px;padding:8px 10px;font-size:.85rem}
 #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#2456b3;color:#fff;animation:splash 2s ease forwards}
 #splash b{font-size:2.2rem;margin-top:10px}#splash span{opacity:.7}
 @keyframes splash{0%,75%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+#home .guide{border:2px solid var(--acc)}
+#pick h2{text-align:center;margin:20px 0}#pick .card{display:block;width:100%;margin:16px 0;padding:38px 20px;font-size:1.4rem}#pick .card small{display:block;font-size:.9rem;font-weight:400}
+#flame{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0009;color:#fff;pointer-events:none}
+#flame span{font-size:7rem;line-height:1.2}#flame .num{position:relative;width:100%;height:6rem;text-align:center}#flame .num b{position:absolute;inset:0;font-size:4.5rem;font-weight:800;line-height:6rem}#flame .old{color:#9aa0a6}#flame .new{color:#ff3b30}
+/* Afina blue */
+:root{--blue:#2456b3;--blue-g:linear-gradient(135deg,#3474e0,#1d4694)}
+body{background-image:linear-gradient(#2456b340,#2456b300 420px);background-repeat:no-repeat}
+header,body::before{background:var(--blue);color:#fff}header{border-bottom:0;border-radius:0 0 22px 22px;box-shadow:0 4px 14px #2456b355}
+header h1{color:#fff}header button{background:#ffffff2b;border-color:#ffffff55;color:#fff}
+#home .daily,#play,#pop .main,#next,#start,#pop button.card{background:var(--blue-g);border-color:#3474e0;color:#fff;box-shadow:0 6px 18px #2456b366}
+#home .guide{background:linear-gradient(#2456b333,#2456b333),var(--key);border:2px solid #3474e0;border-bottom-width:7px}
+.act,#grid>button:not(.ok):not(.bad),#wheel .n:not(.ok):not(.bad){border:2px solid #3474e088;background-image:linear-gradient(#2456b326,#2456b326)}
+nav button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#info{width:max-content;margin:12px auto;padding:4px 20px;border-radius:99px;background:#2456b326;border:2px solid #3474e066}
+#pick h2,#pop h3,#home .guide{color:var(--acc)}#pop>div{border-top:6px solid var(--blue)}
+.tag.int{color:#17222e}
+#foot{display:flex;gap:10px;margin:16px 0}#foot .act{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;width:auto;padding:12px 8px;font-size:.95rem}#foot svg{flex:none}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='260' fill='%233474e0' fill-opacity='.13' font-size='70'%3E%3Ctext x='20' y='80'%3E%E2%99%AA%3C/text%3E%3Ctext x='130' y='200'%3E%E2%99%AB%3C/text%3E%3C/svg%3E"),linear-gradient(#2456b340,#2456b300 420px);background-repeat:repeat,no-repeat}
+#week{display:flex;justify-content:space-between;margin:0 4px 26px}#week span{width:36px;height:36px;border-radius:50%;border:2px solid #3474e066;background:var(--key);display:flex;align-items:center;justify-content:center;position:relative;font-weight:800}
+#week span::after{content:attr(data-d);position:absolute;top:100%;font-size:.7rem;opacity:.7}#week .on{background:#ff7a1a;border-color:#ffb020;color:#fff}#week .now{outline:3px solid var(--acc);outline-offset:2px}
+#hello{display:flex;align-items:center;gap:10px;margin:8px 0}#hello .mascot{width:54px;height:64px;flex:none}#hello p{margin:0;font-weight:800;font-size:1.05rem}
+#cheer{position:fixed;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:cheer 1.6s ease both}#cheer .mascot{width:70px;height:84px}#cheer b{background:#fff;color:#17222e;border-radius:99px;padding:4px 12px;font-size:.85rem}
+@keyframes cheer{0%{transform:translateY(120%)}18%{transform:translateY(-8%)}28%,80%{transform:none}100%{transform:translateY(130%)}}
+@media (prefers-reduced-motion:reduce){#cheer{animation:none}}
+#pick .card{position:relative;color:#fff;border:0;text-shadow:0 1px 3px #0007;padding:30px 16px 34px 84px;text-align:left}
+#pick .abs-c{background:linear-gradient(135deg,#1f9d6b,#0d5c43)}#pick .rel-c{background:linear-gradient(135deg,#b97a00,#c4461f 50%,#6d35a8)}
+.card .ico{position:absolute;left:18px;top:50%;translate:0 -50%;font-size:3rem}
+.card .prog{display:block;height:9px;margin-top:12px;border-radius:9px;background:#0005;overflow:hidden}.card .prog i{display:block;height:100%;background:#fff;border-radius:9px}
+#home .guide{padding-left:72px}
 [hidden]{display:none!important}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="120" height="120"><g fill="#fff"><ellipse cx="195" cy="350" rx="55" ry="40"/><path d="M228 130h22v220h-22z"/><path d="M250 130l110 45v75l-110-55z"/></g></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
-<p id="info"></p><div id="home"></div><button id="bk" class="act">Guardar progreso</button><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
+<p id="info"></p><div id="home"></div><div id="pick" hidden></div><div id="foot"><button id="bk" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H3V3z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>Guardar progreso</button><button id="sh" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button></div><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
 <section id="ap"><div id="wheel"><button id="go">Oír la nota</button></div><div id="bar" role="progressbar" aria-label="Tiempo para responder" hidden><div id="fill"></div></div></section>
 <section id="ex" hidden><select id="ctx" hidden aria-label="Tipo de acordes"><option value="0">Acordes aislados</option><option value="1">En contexto tonal</option></select>
 <select id="dir" hidden aria-label="Dirección del intervalo"><option value="0">Ascendente</option><option value="1">Descendente</option><option value="2">Armónico</option></select>
@@ -162,7 +191,7 @@ timer=setTimeout(()=>{note.open=true;note.start=Date.now();$('msg').textContent=
 const f=$('fill');$('bar').hidden=false;f.style.transition='none';f.style.width='100%';f.offsetWidth;f.style.transition='width '+sec+'s linear';f.style.width='0';timer=setTimeout(()=>answerAP(null),sec*1000)},(at-ctx.currentTime)*1000)};
 function answerAP(a){if(!note||!note.open)return;clearTimeout(timer);$('bar').hidden=true;const{pc,cold,start}=note;note=null;
 const r={d:today(),pc,a,ok:a===pc,cold,s:(Date.now()-start)/1000};const before=history_('ap'+N[pc]);(prac?S.apx:S.ap).push(r);note_('ap'+N[pc],r.ok,before);mark('ap'+N[pc],r.ok);S.apx=S.apx.slice(-3000);save();
-const m=(S.pend[slotN()]||{}).m;if(prac)S.pend.freeNote={...S.pend.freeNote,a,ok:r.ok};else delete S.pend.dayNote;save();show();feedback(r.ok,$('wheel'));
+const m=(S.pend[slotN()]||{}).m;if(prac)S.pend.freeNote={...S.pend.freeNote,a,ok:r.ok};else delete S.pend.dayNote;save();show();feedback(r.ok,$('wheel'));flame();
 if(a!==null&&a!==pc&&m!==undefined)compareButton(()=>{const t=audio();tone(m,t,1.2,0,.22);tone(m-pc+a,t+1.5,1.2,0,.22)})}
 function paint(r){wheel.forEach((b,i)=>{b.disabled=(!prac&&!!done())||!notePool().includes(i);b.classList.toggle('ok',!!r&&i===r.pc);b.classList.toggle('bad',!!r&&!r.ok&&i===r.a)})}
 const passed=L=>['done','mastered'].includes((S.les[L.id]||{}).st);
@@ -346,17 +375,25 @@ const route=t=>t==='abs'?flat(t):REL,atKey=t=>t==='abs'?t:'rel';
 const nextRec=(t,after)=>route(t).find(x=>x!==after&&!closed(x.id));
 const mastery=r=>r.st==='mastered'?100:Math.round(100*r.hist.reduce((a,b)=>a+b,0)/20);
 const stale=r=>r.due&&r.due<=today();
+// once a day, when the streak lights up
+function flame(){const t=today();if(S.flamed===t||!(S.ap.some(r=>r.d===t)||(S.days||{})[t]||(S.lesd||{})[t]))return;S.flamed=t;save();
+const o=el('div','',document.body);o.id='flame';o.setAttribute('role','status');el('span','🔥',o);const days=new Set([...S.ap.map(r=>r.d),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),x=new Date();let n=0;while(days.has(x.toLocaleDateString('sv'))){n++;x.setDate(x.getDate()-1)}
+const box=el('div','',o);box.className='num';o.setAttribute('aria-label','Racha: '+n+' días');const old=el('b',n-1,box),nw=el('b',n,box);old.className='old';nw.className='new';
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)o.firstChild.animate([{filter:'grayscale(1)',transform:'scale(.6)'},{filter:'grayscale(1)',transform:'scale(.8)',offset:.25},{filter:'grayscale(0)',transform:'scale(1.35)',offset:.5},{filter:'grayscale(0)',transform:'scale(.95)',offset:.65},{filter:'grayscale(0)',transform:'scale(1.08)',offset:.8},{filter:'grayscale(0)',transform:'scale(1)'}],{duration:1400,fill:'forwards'});
+old.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-100%)',opacity:0}],{delay:700,duration:300,easing:'ease-in',fill:'forwards'});
+nw.animate([{transform:'translateY(100%) scale(.8)',opacity:0},{transform:'translateY(-18%) scale(1.3)',opacity:1,offset:.55},{transform:'translateY(6%) scale(.92)',offset:.78},{transform:'translateY(0) scale(1)',opacity:1}],{delay:800,duration:600,easing:'ease-out',fill:'both'});
+o.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.87},{opacity:0}],{duration:3000,fill:'forwards'});setTimeout(()=>o.remove(),3000)}
 const lost=R=>!!R&&R.n-R.ok>=3;
-function record(ok){const id=cur.id,r=S.les[id]=get(id),R=S.run[id]=S.run[id]||{n:0,ok:0};r.n++;r.ok+=+ok;R.n++;R.ok+=+ok;R.h=[...(R.h||[]),+ok];r.last=today();r.hist=[...r.hist,+ok].slice(-20);S.at[cur.t]=S.at[atKey(cur.t)]=id;
-if(R.n===LEN||lost(R)){const pass=R.ok>=8;if(pass){S.lesd={...S.lesd,[today()]:1};r.st='done';$('tools').hidden=true}r.box=pass?Math.min((r.box||0)+1,5):1;const d=new Date();d.setDate(d.getDate()+[0,1,3,7,14,30][r.box]);r.due=d.toLocaleDateString('sv')}}
+function record(ok){const id=cur.id,r=S.les[id]=get(id),R=S.run[id]=S.run[id]||{n:0,ok:0};if(R.was===undefined)R.was=r.st==='done';r.n++;r.ok+=+ok;R.n++;R.ok+=+ok;R.h=[...(R.h||[]),+ok];r.last=today();r.hist=[...r.hist,+ok].slice(-20);S.at[cur.t]=S.at[atKey(cur.t)]=id;
+if(R.n===LEN||lost(R)){const pass=R.ok>=8;if(pass){if(!R.was)S.lesd={...S.lesd,[today()]:1};r.st='done';$('tools').hidden=true}r.box=pass?Math.min((r.box||0)+1,5):1;const d=new Date();d.setDate(d.getDate()+[0,1,3,7,14,30][r.box]);r.due=d.toLocaleDateString('sv')}}
 function finish(){top_();const R=S.run[cur.id],p=Math.round(100*R.ok/R.n),n=nextRec(cur.t,cur);
-delete S.run[cur.id];delete S.pend['les:'+cur.id];save();['ex','ap','tools','segs'].forEach(i=>$(i).hidden=true);$('msg').textContent='';$('th').textContent='';
+delete S.run[cur.id];delete S.pend['les:'+cur.id];save();flame();['ex','ap','tools','segs'].forEach(i=>$(i).hidden=true);$('msg').textContent='';$('th').textContent='';
 const f=$('fin'),pass=p>=80;f.innerHTML='<div class="th win"><div class="big">'+(pass?'🎉':'💪')+'</div><h2>'+(pass?'¡Enhorabuena!':rnd(['¡Casi lo tienes!','¡No te rindas!','¡Sigue así, vas avanzando!','¡A por la siguiente ronda!']))+'</h2><p>'+(pass?'Ejercicio superado con un <b>'+p+' %</b>':(lost(R)?'<b>Ejercicio no superado.</b> Con 3 fallos ya no se puede llegar al 80 %. ':'')+'Has logrado un <b>'+p+' %</b>. Con un 80 % la superas: cada intento entrena tu oído.')+'</p><p>'+cur.name+' · '+R.ok+' de '+R.n+' aciertos</p></div>';
 if(pass)for(let k=0;k<40;k++){const c=el('i','',f);c.className='conf';c.style.cssText='left:'+Math.random()*100+'%;background:'+['#ffd21f','#2457b3','#17704a','#e4572e'][k%4]+';animation-delay:'+Math.random()*.8+'s';c.onanimationend=()=>c.remove()}
 if((pass||closed(cur.id))&&n&&n!==cur){el('button','Siguiente ejercicio: '+n.name+(n.t==='abs'?'':' · '+PATH[n.t]),f,()=>go('les',n.id,true)).id='next';el('button','Repetir',f,()=>{show();top_()}).className='act'}
 else el('button','Repetir ejercicio',f,()=>{show();top_()}).className='card'}
 let cur,trk='abs',rel='int';
-const TITLE={home:'Afina',path:'Camino',les:'Lección',day:'Lección diaria',free:'Práctica libre',learn:'Biblioteca de sonidos',stats:'Estadísticas',today:'Reto de hoy',backup:'Copia de seguridad'};
+const TITLE={home:'Afina',pick:'Entrenamiento guiado',path:'Camino',les:'Lección',day:'Lección diaria',free:'Práctica libre',learn:'Biblioteca de sonidos',stats:'Estadísticas',today:'Reto de hoy',backup:'Copia de seguridad'};
 function go(v,arg,replace){if((v==='les'||v==='learn')&&dayOpen())return locked(BUSY+'.');view=v;if(v==='path'){trk=arg;if(arg!=='abs')rel=arg}if(v==='les'){cur=LES[arg];tab=cur.t==='abs'?'ap':cur.t}else tab=v==='learn'?'int':v==='day'?ORD.find(k=>!ended(k))||'ap':'ap';
 try{history[replace?'replaceState':'pushState']({v,arg},'')}catch(e){}show()}
 const open_=v=>go(v);$('gen').onclick=()=>go('stats');
@@ -371,10 +408,22 @@ const dayOver=()=>!!(S.days||{})[today()]||complete();
 const dayOpen=()=>S.dayOn===today()&&!dayOver(),BUSY='Termina antes el reto de hoy';
 function locked(text){const b=pop();el('h3','🔒 Reto diario en curso',b);el('p',text,b);el('button','Entendido',b,closePop).className='card'}
 const shut=(b,name)=>{b.classList.add('shut');b.setAttribute('aria-disabled','true');b.onclick=()=>locked('Para acceder a '+name+' termina el reto diario primero.')};
+function pickView(){const h=$('pick');h.textContent='';el('h2','¿Qué quieres practicar?',h);
+card(h,'Oído absoluto',brief('abs'),()=>go('path','abs'));h.lastChild.classList.add('abs-c');deco(h.lastChild,'🎯',flat('abs').filter(L=>closed(L.id)).length,flat('abs').length);
+card(h,'Oído relativo',REL.filter(L=>closed(L.id)).length+'/'+REL.length+' completados · sigue: '+((nextRec('int')||{}).name||'todo visto'),()=>go('path',rel));h.lastChild.classList.add('rel-c');deco(h.lastChild,'🔗',REL.filter(L=>closed(L.id)).length,REL.length)}
+async function share(){const url='https://titoprepu.github.io/mi-oido/';
+if(navigator.share){try{await navigator.share({title:'Afina',text:'Entrena tu oído con Afina',url});return}catch(e){if(e.name==='AbortError')return}}
+let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+const b=pop();el('h3','Compartir Afina',b);el('p',ok?'Enlace copiado. Pégalo en un mensaje.':'Copia este enlace: '+url,b).style.userSelect='text';el('button','Cerrar',b,closePop).className='card'}
+// mascot, greeting and week
+const corchea=ok=>'<svg class="mascot" aria-hidden="true" viewBox="0 0 100 120"><g fill="#3474e0" stroke="#fff" stroke-width="3"><path d="M68 12h11q22 14 14 42q-2-18-14-22v50H68z"/><circle cx="45" cy="84" r="32"/></g><g fill="#fff"><circle cx="34" cy="78" r="8"/><circle cx="56" cy="78" r="8"/></g><g fill="#17222e"><circle cx="35" cy="79" r="4"/><circle cx="55" cy="79" r="4"/></g><path d="'+(ok?'M32 95q13 14 26 0':'M34 102q11-10 22 0')+'" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+let cheerT;function cheer(ok){let c=$('cheer');if(!c){c=el('div','',document.body);c.id='cheer';c.setAttribute('aria-hidden','true')}c.innerHTML='<b>'+rnd(ok?['¡Bien!','¡Buen oído!','¡Eso es!']:['¡Ánimo!','¡A la próxima!','Escúchalo otra vez'])+'</b>'+corchea(ok);c.hidden=false;clearTimeout(cheerT);cheerT=setTimeout(()=>c.hidden=true,1600)}
+function homeTop(h){const days=new Set([...S.ap.map(r=>r.d),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),now=new Date(),wd=(now.getDay()+6)%7,hr=now.getHours();
+const w=el('div','',null||h);w.id='week';'LMXJVSD'.split('').forEach((l,i)=>{const d=new Date();d.setDate(d.getDate()-wd+i);const on=days.has(d.toLocaleDateString('sv')),c=el('span',on?'✓':'',w);c.className=(on?'on':'')+(i===wd?' now':'');c.setAttribute('data-d',l)});
+const g=el('div','',h);g.id='hello';g.innerHTML=corchea(true);el('p',(hr>=6&&hr<13?'Buenos días':hr>=13&&hr<21?'Buenas tardes':'Buenas noches')+(days.has(today())?'. ¡Hoy ya has afinado!':', ¿afinamos?'),g)}
+function deco(b,ico,done,total){b.insertAdjacentHTML('afterbegin','<span class="ico" aria-hidden="true">'+ico+'</span>');b.insertAdjacentHTML('beforeend','<span class="prog" aria-hidden="true"><i style="width:'+Math.round(100*done/total)+'%"></i></span>')}
 function home(){const h=$('home');h.textContent='';
-if(backupDue()){const w=el('div','',h);w.className='box warn';el('p','💾 Hace tiempo que no guardas una copia de tu progreso.',w);el('button','Hacer copia',w,()=>open_('backup')).className='act';el('button','Más tarde',w,()=>{S.backup=today();save();home()}).className='act'}const over=dayOver();card(h,'Lección diaria'+(over?' ✓':''),over?'¡Vuelve mañana! Toca para ver tus resultados de hoy.':'Nota en frío y 5 de cada especialidad',()=>go(over?'today':'day'));if(over)h.lastChild.classList.add('over');h.lastChild.classList.add('daily');if(dayOpen())h.lastChild.innerHTML=h.lastChild.innerHTML.replace('Lección diaria','Continuar reto');h.lastChild.insertAdjacentHTML('beforeend','<div class="steps">'+steps()+'</div>');
-card(h,'🎯 Oído absoluto',brief('abs'),()=>go('path','abs'));h.lastChild.classList.add('abs-c');if(dayOpen())shut(h.lastChild,'Oído absoluto');
-card(h,'🔗 Oído relativo','Un camino: intervalos, acordes y escalas',()=>go('path',rel));h.lastChild.classList.add('rel-c');if(dayOpen())shut(h.lastChild,'Oído relativo');
+if(backupDue()){const w=el('div','',h);w.className='box warn';el('p','💾 Hace tiempo que no guardas una copia de tu progreso.',w);el('button','Hacer copia',w,()=>open_('backup')).className='act';el('button','Más tarde',w,()=>{S.backup=today();save();home()}).className='act'}const over=dayOver();homeTop(h);card(h,'Entrenamiento guiado','Ejercicios paso a paso',()=>go('pick'));h.lastChild.classList.add('guide');h.lastChild.insertAdjacentHTML('afterbegin','<span class="ico" aria-hidden="true">🎧</span>');if(dayOpen())shut(h.lastChild,'Entrenamiento guiado');card(h,'Lección diaria'+(over?' ✓':''),over?'¡Vuelve mañana! Toca para ver tus resultados de hoy.':'Nota en frío y 5 de cada especialidad',()=>go(over?'today':'day'));if(over)h.lastChild.classList.add('over');h.lastChild.classList.add('daily');if(dayOpen())h.lastChild.innerHTML=h.lastChild.innerHTML.replace('Lección diaria','Continuar reto');h.lastChild.insertAdjacentHTML('beforeend','<div class="steps">'+steps()+'</div>');
 [['free','Práctica libre'],['learn','Biblioteca de sonidos']].forEach(([v,n])=>{const b=el('button',n,h,()=>go(v));b.className='act';if(v==='free'&&!over){b.disabled=true;b.textContent='🔒 Práctica libre: completa antes la lección diaria'}if(dayOpen()&&(v==='learn'||v==='free')){b.disabled=false;b.textContent=v==='learn'?'Biblioteca':'Práctica libre';shut(b,v==='learn'?'la Biblioteca':'la Práctica libre')}});el('button','¿Cómo funciona?',h,()=>tutorial()).className='act'}
 const available=L=>closed(L.id)||L===nextRec(L.t);
 function closePop(){const o=$('pop');if(o)o.remove()}
@@ -437,7 +486,7 @@ addEventListener('popstate',e=>{if(!leaving&&started()){history.pushState({v:'le
 function steps(){return ORD.map(k=>{const y=k==='ap'?!!done():solved(k),na=!y&&(k==='ap'?notePool().length<2:!pool(k).length);return'<span class="'+(y?'y':na?'na':'')+'"><i></i>'+TABS[k]+(y?' ✓':'')+'</span>'}).join('')}
 function segs(){const e=$('segs');e.hidden=view!=='les';if(e.hidden)return;const h=(S.run[cur.id]||{}).h||[];e.innerHTML=Array.from({length:LEN},(x,i)=>'<i class="'+(i<h.length?h[i]?'y':'x':'')+'"></i>').join('');e.setAttribute('aria-label',h.length+' de '+LEN+' ejercicios, '+h.filter(Boolean).length+' aciertos')}
 let waveT;function wave(sec,b){b=b||$('play');clearTimeout(waveT);document.querySelectorAll('.playing').forEach(x=>x.classList.remove('playing'));b.classList.add('playing');waveT=setTimeout(()=>b.classList.remove('playing'),sec*1000)}
-function feedback(ok,box){try{navigator.vibrate&&navigator.vibrate(ok?30:[60,50,60])}catch(e){}if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=box.querySelector(ok?'.ok':'.bad')||box;b.animate(ok?{scale:['1','1.12','1']}:{translate:['0','-9px','9px','-5px','0']},{duration:350})}
+function feedback(ok,box){cheer(ok);try{navigator.vibrate&&navigator.vibrate(ok?30:[60,50,60])}catch(e){}if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=box.querySelector(ok?'.ok':'.bad')||box;b.animate(ok?{scale:['1','1.12','1']}:{translate:['0','-9px','9px','-5px','0']},{duration:350})}
 function lock(){$('steps').hidden=view!=='day';if(view==='day')$('steps').innerHTML=steps();segs();[...$('nav').children].forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-pressed',k===tab);b.hidden=(learn&&(k==='ap'||k==='er'))||(k==='er'&&view!=='free');b.disabled=view==='day'&&!opened(k)})}
 // a lesson left halfway (or cut by closing the app) starts over
 let inLes=null,lastScreen='';const top_=()=>window.scrollTo(0,0);
@@ -448,7 +497,7 @@ function show(){if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(
 prac=view==='free';learn=view==='learn';const isHome=view==='home',les=view==='les',lesson=view==='day'||prac||learn,d=done();
 if(les&&cur.key==='ctx')$('ctx').value='1';
 $('title').textContent=les?cur.name:view==='path'?(trk==='abs'?'Oído absoluto':'Oído relativo'):TITLE[view];
-$('back').hidden=isHome;$('back').textContent=les?'‹ Salir':'‹ Inicio';$('gen').hidden=$('bk').hidden=!isHome;$('backup').hidden=view!=='backup';sure=false;$('restore').textContent='Restaurar';
+$('back').hidden=isHome;$('back').textContent=les?'‹ Salir':view==='path'?'‹ Volver':'‹ Inicio';$('gen').hidden=$('bk').hidden=!isHome;$('foot').hidden=!isHome;$('sh').onclick=share;$('backup').hidden=view!=='backup';sure=false;$('restore').textContent='Restaurar';
 $('home').hidden=$('info').hidden=!isHome;$('path').hidden=view!=='path';$('tools').hidden=!les;$('nav').hidden=!lesson;
 ['msg','th','fin','grid'].forEach(i=>$(i).textContent='');
 if(view==='day'&&!opened(tab))tab=ORD.find(k=>!ended(k))||'ap';lock();
@@ -458,7 +507,7 @@ $('ap').hidden=!wheelOn;$('ex').hidden=!(les||(lesson&&tab!=='ap'));$('ctx').hid
 $('rem').hidden=view!=='stats'||!(window.Capacitor&&window.Capacitor.Plugins.LocalNotifications);
 let streak=0;const days=new Set([...S.ap.map(r=>r.d),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),x=new Date(),lit=days.has(today());if(!lit)x.setDate(x.getDate()-1);while(days.has(x.toLocaleDateString('sv'))){streak++;x.setDate(x.getDate()-1)}
 $('info').innerHTML='<span aria-hidden="true">Racha:</span><span aria-hidden="true"'+(lit?'':' class="off"')+'>🔥</span><span aria-hidden="true">'+streak+'</span>';$('info').setAttribute('role','img');$('info').setAttribute('aria-label','Racha: '+streak+' días, '+(lit?'activa hoy':'pendiente hoy'));
-if(isHome)home();if(view==='path')path();stats();
+if(isHome){home();flame()}$('pick').hidden=view!=='pick';if(view==='pick')pickView();if(view==='path')path();stats();
 if(les){const r=get(cur.id);$('tools').hidden=r.st==='done';$('mark').classList.toggle('on',r.st==='mastered');$('mark').setAttribute('aria-label',r.st==='mastered'?'Ejercicio dominado':'Ejercicio no dominado');
 $('know').innerHTML=r.st==='mastered'?'No lo domino'+star(true):'Ya lo domino'+star(false);}
 if(wheelOn){const p=S.pend[slotN()],a=prac&&p&&p.a!==undefined;paint(a?p:prac?null:d);$('go').disabled=(!prac&&!!d)||notePool().length<2;
@@ -515,13 +564,13 @@ S.hour=$('hour').value;save();$('msg').textContent='Aviso diario a las '+S.hour+
 // welcome tutorial: shown on first launch, can be replayed from home
 const TUT=[
 ['👂','Bienvenido a Afina','Entrena tu oído reconociendo sonidos. Con unos minutos al día es suficiente. Sube el volumen o ponte auriculares.'],
-['🧭','Dos recorridos independientes','Oído absoluto y Oído relativo van por separado, cada uno con su propio progreso. En ambos avanzas poco a poco, entrenando distintos aspectos de ese tipo de oído.'],
+['🧭','Dos recorridos independientes','Oído absoluto y Oído relativo van por separado, cada uno con su propio progreso, dentro de Entrenamiento guiado. En ambos avanzas poco a poco, entrenando distintos aspectos de ese tipo de oído.'],
 ['🎯','Qué se entrena en cada uno','Con el oído absoluto identificas notas sin ninguna referencia. Con el relativo reconoces intervalos, acordes y escalas.'],
 ['🗺️','Ejercicios paso a paso','Escucha los sonidos, pulsa Empezar y responde 10 preguntas. Con 8 aciertos superas el ejercicio.'],
 ['★','Ejercicios dominados','Si un ejercicio te resulta demasiado básico, márcalo como dominado: indicas que ya tienes ese conocimiento, sin necesidad de completarlo. Puedes desmarcarlo cuando quieras, o completarlo aunque siga marcado.'],
 ['👆','Cómo marcarlas','Toca un ejercicio del camino para ver en qué consiste. Con la estrella de la esquina indicas «Ya lo domino» o lo desmarcas. Desde ahí también puedes empezarlo o saltar hasta él.'],
 ['📅','La lección diaria es un reto','No es el ejercicio por el que vas en tu aprendizaje: es un reto que combina todo lo que has aprendido hasta ahora. Se va desbloqueando al superar ejercicios.'],
-['🔥','Tu racha','Se enciende al completar el reto diario o superar cualquier ejercicio. Haz la nota del día antes de practicar, en frío.'],
+['🔥','Tu racha','Se enciende al hacer el reto diario o superar un ejercicio. Repetir uno ya completado no cuenta. Haz la nota del día antes de practicar, en frío.'],
 ['🎧','Y además','Práctica libre (se abre al completar la lección diaria), Biblioteca para escuchar sonidos, Estadísticas para ver tu progreso y Guardar progreso para hacer una copia de seguridad.']];
 function tutorial(i=0){const b=pop(),o=b.parentNode,[ico,title,text]=TUT[i],last=i===TUT.length-1;o.onclick=null;b.className='tut';o.setAttribute('aria-label',title);
 const end=()=>{S.tut=true;save();closePop()};
