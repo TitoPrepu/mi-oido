@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mi oído</title>
+<title>Afina</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2456b3"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <meta name="claude:search" content="Entrenador auditivo musical. Primero se adivina una nota al día en un círculo cromático y después se practican intervalos, acordes y escalas. Guarda la racha y los aciertos en el dispositivo.">
@@ -112,9 +112,12 @@ header button,nav button{min-height:40px;padding:8px 10px;font-size:.85rem}
 #toast .st{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;border-radius:50%;background:#ffd21f;color:#17222e;font-style:normal;vertical-align:middle}
 #home .shut{opacity:.4;filter:grayscale(.6)}
 #toast{text-align:center}
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#2456b3;color:#fff;animation:splash 2s ease forwards}
+#splash b{font-size:2.2rem;margin-top:10px}#splash span{opacity:.7}
+@keyframes splash{0%,75%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 [hidden]{display:none!important}
-</style></head><body><main>
-<header><button id="back">‹ Inicio</button><h1 id="title">Mi oído</h1><span><button id="gen">Estadísticas</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
+</style></head><body><div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="120" height="120"><g fill="#fff"><ellipse cx="195" cy="350" rx="55" ry="40"/><path d="M228 130h22v220h-22z"/><path d="M250 130l110 45v75l-110-55z"/></g></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
+<header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
 <p id="info"></p><div id="home"></div><button id="bk" class="act">Guardar progreso</button><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
 <section id="ap"><div id="wheel"><button id="go">Oír la nota</button></div><div id="bar" role="progressbar" aria-label="Tiempo para responder" hidden><div id="fill"></div></div></section>
 <section id="ex" hidden><select id="ctx" hidden aria-label="Tipo de acordes"><option value="0">Acordes aislados</option><option value="1">En contexto tonal</option></select>
@@ -353,7 +356,7 @@ if(pass)for(let k=0;k<40;k++){const c=el('i','',f);c.className='conf';c.style.cs
 if((pass||closed(cur.id))&&n&&n!==cur){el('button','Siguiente ejercicio: '+n.name+(n.t==='abs'?'':' · '+PATH[n.t]),f,()=>go('les',n.id,true)).id='next';el('button','Repetir',f,()=>{show();top_()}).className='act'}
 else el('button','Repetir ejercicio',f,()=>{show();top_()}).className='card'}
 let cur,trk='abs',rel='int';
-const TITLE={home:'Mi oído',path:'Camino',les:'Lección',day:'Lección diaria',free:'Práctica libre',learn:'Biblioteca de sonidos',stats:'Estadísticas',today:'Reto de hoy',backup:'Copia de seguridad'};
+const TITLE={home:'Afina',path:'Camino',les:'Lección',day:'Lección diaria',free:'Práctica libre',learn:'Biblioteca de sonidos',stats:'Estadísticas',today:'Reto de hoy',backup:'Copia de seguridad'};
 function go(v,arg,replace){if((v==='les'||v==='learn')&&dayOpen())return locked(BUSY+'.');view=v;if(v==='path'){trk=arg;if(arg!=='abs')rel=arg}if(v==='les'){cur=LES[arg];tab=cur.t==='abs'?'ap':cur.t}else tab=v==='learn'?'int':v==='day'?ORD.find(k=>!ended(k))||'ap':'ap';
 try{history[replace?'replaceState':'pushState']({v,arg},'')}catch(e){}show()}
 const open_=v=>go(v);$('gen').onclick=()=>go('stats');
@@ -507,11 +510,11 @@ const LN=window.Capacitor&&window.Capacitor.Plugins.LocalNotifications;
 if(LN){if(S.hour)$('hour').value=S.hour;
 $('on').onclick=async()=>{try{const r=await LN.requestPermissions();if(r.display!=='granted'){$('msg').textContent='Activa las notificaciones de la app en los ajustes de Android.';return}
 const[hour,minute]=$('hour').value.split(':').map(Number);await LN.cancel({notifications:[{id:1}]});
-await LN.schedule({notifications:[{id:1,title:'Mi oído',body:'Tu nota del día te espera.',schedule:{on:{hour,minute},allowWhileIdle:true}}]});
+await LN.schedule({notifications:[{id:1,title:'Afina',body:'Tu nota del día te espera.',schedule:{on:{hour,minute},allowWhileIdle:true}}]});
 S.hour=$('hour').value;save();$('msg').textContent='Aviso diario a las '+S.hour+'.'}catch(e){$('msg').textContent='No se pudo programar el aviso: '+e.message}}}
 // welcome tutorial: shown on first launch, can be replayed from home
 const TUT=[
-['👂','Bienvenido a Mi oído','Entrena tu oído reconociendo sonidos. Con unos minutos al día es suficiente. Sube el volumen o ponte auriculares.'],
+['👂','Bienvenido a Afina','Entrena tu oído reconociendo sonidos. Con unos minutos al día es suficiente. Sube el volumen o ponte auriculares.'],
 ['🧭','Dos recorridos independientes','Oído absoluto y Oído relativo van por separado, cada uno con su propio progreso. En ambos avanzas poco a poco, entrenando distintos aspectos de ese tipo de oído.'],
 ['🎯','Qué se entrena en cada uno','Con el oído absoluto identificas notas sin ninguna referencia. Con el relativo reconoces intervalos, acordes y escalas.'],
 ['🗺️','Ejercicios paso a paso','Escucha los sonidos, pulsa Empezar y responde 10 preguntas. Con 8 aciertos superas el ejercicio.'],
