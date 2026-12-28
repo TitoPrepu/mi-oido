@@ -131,19 +131,23 @@ nav button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);co
 #info{width:max-content;margin:12px auto;padding:4px 20px;border-radius:99px;background:#2456b326;border:2px solid #3474e066}
 #pick h2,#pop h3,#home .guide{color:var(--acc)}#pop>div{border-top:6px solid var(--blue)}
 .tag.int{color:#17222e}
-#foot{display:flex;gap:10px;margin:16px 0}#foot .act{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;width:auto;padding:12px 8px;font-size:.95rem}#foot svg{flex:none}
-body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='260' fill='%233474e0' fill-opacity='.13' font-size='70'%3E%3Ctext x='20' y='80'%3E%E2%99%AA%3C/text%3E%3Ctext x='130' y='200'%3E%E2%99%AB%3C/text%3E%3C/svg%3E"),linear-gradient(#2456b340,#2456b300 420px);background-repeat:repeat,no-repeat}
+#foot{display:flex;gap:10px;margin:16px 0}#foot .act{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;width:auto;padding:12px 6px;font-size:.85rem;white-space:nowrap}#foot svg{flex:none}
+body{background-image:linear-gradient(#2456b340,#2456b300 420px);background-repeat:no-repeat}
 #week{display:flex;justify-content:space-between;margin:0 4px 26px}#week span{width:36px;height:36px;border-radius:50%;border:2px solid #3474e066;background:var(--key);display:flex;align-items:center;justify-content:center;position:relative;font-weight:800}
-#week span::after{content:attr(data-d);position:absolute;top:100%;font-size:.7rem;opacity:.7}#week .on{background:#ff7a1a;border-color:#ffb020;color:#fff}#week .now{outline:3px solid var(--acc);outline-offset:2px}
-#hello{display:flex;align-items:center;gap:10px;margin:8px 0}#hello .mascot{width:54px;height:64px;flex:none}#hello p{margin:0;font-weight:800;font-size:1.05rem}
-#cheer{position:fixed;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:cheer 1.6s ease both}#cheer .mascot{width:70px;height:84px}#cheer b{background:#fff;color:#17222e;border-radius:99px;padding:4px 12px;font-size:.85rem}
-@keyframes cheer{0%{transform:translateY(120%)}18%{transform:translateY(-8%)}28%,80%{transform:none}100%{transform:translateY(130%)}}
-@media (prefers-reduced-motion:reduce){#cheer{animation:none}}
+#week span::after{content:attr(data-d);position:absolute;top:calc(100% + 6px);font-size:.7rem;opacity:.7}#week .on{background:#ff7a1a;border-color:#ffb020;color:#fff}#week .now{outline:3px solid var(--acc);outline-offset:2px}
+#hello{display:flex;align-items:center;gap:10px;margin:8px 0}#hello p{margin:0;font-weight:800;font-size:1.05rem}
 #pick .card{position:relative;color:#fff;border:0;text-shadow:0 1px 3px #0007;padding:30px 16px 34px 84px;text-align:left}
 #pick .abs-c{background:linear-gradient(135deg,#1f9d6b,#0d5c43)}#pick .rel-c{background:linear-gradient(135deg,#b97a00,#c4461f 50%,#6d35a8)}
 .card .ico{position:absolute;left:18px;top:50%;translate:0 -50%;font-size:3rem}
 .card .prog{display:block;height:9px;margin-top:12px;border-radius:9px;background:#0005;overflow:hidden}.card .prog i{display:block;height:100%;background:#fff;border-radius:9px}
 #home .guide{padding-left:72px}
+#home .guide{position:relative}
+#grid button.ok:disabled,#grid button.bad:disabled{opacity:1}
+/* big buttons sink when pressed */
+.card,#home button,#foot button,#start,#next,#go,#play,#grid>button,.act,.node button{transition:scale .1s,translate .1s,filter .1s}
+.card:active,#home button:active,#foot button:active,#start:active,#next:active,#go:active,#play:active,#grid>button:active,.act:active,.node button:active{scale:.96;translate:0 3px;filter:brightness(.85);box-shadow:none}
+#pop button:not(.card):active{scale:1;translate:0 0;filter:none}
+button.press{scale:.95!important;translate:0 4px!important;filter:brightness(.8)!important;box-shadow:none!important}
 [hidden]{display:none!important}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="120" height="120"><g fill="#fff"><ellipse cx="195" cy="350" rx="55" ry="40"/><path d="M228 130h22v220h-22z"/><path d="M250 130l110 45v75l-110-55z"/></g></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
@@ -191,8 +195,7 @@ timer=setTimeout(()=>{note.open=true;note.start=Date.now();$('msg').textContent=
 const f=$('fill');$('bar').hidden=false;f.style.transition='none';f.style.width='100%';f.offsetWidth;f.style.transition='width '+sec+'s linear';f.style.width='0';timer=setTimeout(()=>answerAP(null),sec*1000)},(at-ctx.currentTime)*1000)};
 function answerAP(a){if(!note||!note.open)return;clearTimeout(timer);$('bar').hidden=true;const{pc,cold,start}=note;note=null;
 const r={d:today(),pc,a,ok:a===pc,cold,s:(Date.now()-start)/1000};const before=history_('ap'+N[pc]);(prac?S.apx:S.ap).push(r);note_('ap'+N[pc],r.ok,before);mark('ap'+N[pc],r.ok);S.apx=S.apx.slice(-3000);save();
-const m=(S.pend[slotN()]||{}).m;if(prac)S.pend.freeNote={...S.pend.freeNote,a,ok:r.ok};else delete S.pend.dayNote;save();show();feedback(r.ok,$('wheel'));flame();
-if(a!==null&&a!==pc&&m!==undefined)compareButton(()=>{const t=audio();tone(m,t,1.2,0,.22);tone(m-pc+a,t+1.5,1.2,0,.22)})}
+const m=(S.pend[slotN()]||{}).m;if(prac)S.pend.freeNote={...S.pend.freeNote,a,ok:r.ok};else delete S.pend.dayNote;save();show();feedback(r.ok,$('wheel'));flame();}
 function paint(r){wheel.forEach((b,i)=>{b.disabled=(!prac&&!!done())||!notePool().includes(i);b.classList.toggle('ok',!!r&&i===r.pc);b.classList.toggle('bad',!!r&&!r.ok&&i===r.a)})}
 const passed=L=>['done','mastered'].includes((S.les[L.id]||{}).st);
 // completed is permanent; also recovers lessons that lost it
@@ -235,7 +238,8 @@ q.opts.forEach(j=>{const[k,i]=j===-1?[q.key,j]:parse(j),b=el('button',i<0?'Otra 
 $('play').hidden=false;$('nx').hidden=!q.done;$('nx').textContent='Siguiente';
 $('msg').textContent=q.done?(q.good?'Correcto: ':q.late?'Fuera de tiempo. Era ':'Era ')+lab(q.key,set[q.i][0]).replace(/\.$/,'')+'. Toca otras opciones para compararlas.':(q.key==='int'?['Ascendente','Descendente','Armónico'][q.mode]+'. ':'')+(q.sec?'Responde en '+q.sec+' s. ':'')+(view==='les'?'¿Qué has oído?':'Pulsa Escuchar.');
 if(q.done&&['int','ch','ctx','inv','sc'].includes(q.key))$('th').innerHTML=theory(q.key,set[q.i][0],q.root,q.mode);
-if(q.done&&!q.good&&q.pick!==-1&&!right(q.pick))compareButton(compare)}
+const noRef=q.done&&!q.good&&q.key==='ap';if(noRef){$('play').hidden=true;$('msg').textContent=(q.late?'Fuera de tiempo. Era ':'Era ')+lab(q.key,set[q.i][0]);$('grid').querySelectorAll('button').forEach(b=>b.disabled=true)}
+if(!noRef&&q.done&&!q.good&&q.pick!==-1&&!right(q.pick))compareButton(compare)}
 function play(i,as,wait){if(!q)return;let t=wait?ctx.currentTime+.1+wait:audio();if(i<0)return;if(view==='day'&&S.dayOn!==today()){S.dayOn=today();save()}wave(length(as||q.key,i)+(wait||0));const {root:r,kind:k,mode}=q,key=as||q.key,v=SETS[key][i][1];if(!q.done&&!q.t0){q.t0=Date.now()+(q.key==='ap'?1900:0);save()}
 const chord=(c,at,d)=>c.forEach(s=>tone(r+s,at,d,k,.25/Math.sqrt(c.length)));
 if(key==='ap'){if(!q.ref){for(let n=0;n<14;n++,t+=.09)tone(36+Math.random()*60,t,.14,0,.07);t+=.6}tone(36+12*(q.mode+q.kind)+v[0],t,1.5,0,.22)}
@@ -395,14 +399,14 @@ else el('button','Repetir ejercicio',f,()=>{show();top_()}).className='card'}
 let cur,trk='abs',rel='int';
 const TITLE={home:'Afina',pick:'Entrenamiento guiado',path:'Camino',les:'Lección',day:'Lección diaria',free:'Práctica libre',learn:'Biblioteca de sonidos',stats:'Estadísticas',today:'Reto de hoy',backup:'Copia de seguridad'};
 function go(v,arg,replace){if((v==='les'||v==='learn')&&dayOpen())return locked(BUSY+'.');view=v;if(v==='path'){trk=arg;if(arg!=='abs')rel=arg}if(v==='les'){cur=LES[arg];tab=cur.t==='abs'?'ap':cur.t}else tab=v==='learn'?'int':v==='day'?ORD.find(k=>!ended(k))||'ap':'ap';
-try{history[replace?'replaceState':'pushState']({v,arg},'')}catch(e){}show()}
+try{const d=(history.state&&history.state.d)||0;history[replace?'replaceState':'pushState']({v,arg,d:replace?d||1:d+1},'')}catch(e){}show()}
 const open_=v=>go(v);$('gen').onclick=()=>go('stats');
 $('know').onclick=()=>{const r=S.les[cur.id]=get(cur.id);r.st=r.st==='mastered'?undefined:'mastered';save();show();const n=r.st==='mastered'&&nextRec(cur.t,cur);if(!n)return;
 const b=pop();el('h3','Ejercicio dominado',b);el('button','Ir al siguiente ejercicio: '+n.name+(n.t==='abs'?'':' · '+PATH[n.t]),b,()=>go('les',n.id,true)).className='card';el('button','Cerrar',b,closePop).className='act'};
 function card(to,title,sub,fn){const b=el('button',title,to,fn);b.className='card';el('small',sub,b)}
 const summaryPath=t=>{const l=flat(t).map(x=>get(x.id)),c=s=>l.filter(r=>r.st===s).length,n=l.reduce((a,r)=>a+r.n,0),ok=l.reduce((a,r)=>a+r.ok,0);
 return{done:c('done')+c('mastered'),m:c('mastered'),total:l.length,n,bad:n-ok,pct:n?Math.round(100*ok/n)+' %':'sin datos',last:l.map(r=>r.last||'').sort().pop()||'nunca'}};
-const brief=t=>{const p=summaryPath(t);return p.done+'/'+p.total+' completados · sigue: '+((recommended(t)||{}).name||'todo visto')};
+const brief=t=>{const p=summaryPath(t);return p.done+'/'+p.total+' completados · '+(p.done>=p.total?'¡Camino completado!':'sigue: '+((recommended(t)||{}).name||'repasar'))};
 function backupDue(){if(!S.since){S.since=today();save()}return(S.ap.length||Object.keys(S.les).length)&&(new Date(today())-new Date(S.backup||S.since))/864e5>=14}
 const dayOver=()=>!!(S.days||{})[today()]||complete();
 const dayOpen=()=>S.dayOn===today()&&!dayOver(),BUSY='Termina antes el reto de hoy';
@@ -410,17 +414,15 @@ function locked(text){const b=pop();el('h3','🔒 Reto diario en curso',b);el('p
 const shut=(b,name)=>{b.classList.add('shut');b.setAttribute('aria-disabled','true');b.onclick=()=>locked('Para acceder a '+name+' termina el reto diario primero.')};
 function pickView(){const h=$('pick');h.textContent='';el('h2','¿Qué quieres practicar?',h);
 card(h,'Oído absoluto',brief('abs'),()=>go('path','abs'));h.lastChild.classList.add('abs-c');deco(h.lastChild,'🎯',flat('abs').filter(L=>closed(L.id)).length,flat('abs').length);
-card(h,'Oído relativo',REL.filter(L=>closed(L.id)).length+'/'+REL.length+' completados · sigue: '+((nextRec('int')||{}).name||'todo visto'),()=>go('path',rel));h.lastChild.classList.add('rel-c');deco(h.lastChild,'🔗',REL.filter(L=>closed(L.id)).length,REL.length)}
+card(h,'Oído relativo',REL.filter(L=>closed(L.id)).length+'/'+REL.length+' completados · '+(nextRec('int')?'sigue: '+nextRec('int').name:'¡Camino completado!'),()=>go('path',rel));h.lastChild.classList.add('rel-c');deco(h.lastChild,'🔗',REL.filter(L=>closed(L.id)).length,REL.length)}
 async function share(){const url='https://titoprepu.github.io/mi-oido/';
 if(navigator.share){try{await navigator.share({title:'Afina',text:'Entrena tu oído con Afina',url});return}catch(e){if(e.name==='AbortError')return}}
 let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
 const b=pop();el('h3','Compartir Afina',b);el('p',ok?'Enlace copiado. Pégalo en un mensaje.':'Copia este enlace: '+url,b).style.userSelect='text';el('button','Cerrar',b,closePop).className='card'}
 // mascot, greeting and week
-const corchea=ok=>'<svg class="mascot" aria-hidden="true" viewBox="0 0 100 120"><g fill="#3474e0" stroke="#fff" stroke-width="3"><path d="M68 12h11q22 14 14 42q-2-18-14-22v50H68z"/><circle cx="45" cy="84" r="32"/></g><g fill="#fff"><circle cx="34" cy="78" r="8"/><circle cx="56" cy="78" r="8"/></g><g fill="#17222e"><circle cx="35" cy="79" r="4"/><circle cx="55" cy="79" r="4"/></g><path d="'+(ok?'M32 95q13 14 26 0':'M34 102q11-10 22 0')+'" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
-let cheerT;function cheer(ok){let c=$('cheer');if(!c){c=el('div','',document.body);c.id='cheer';c.setAttribute('aria-hidden','true')}c.innerHTML='<b>'+rnd(ok?['¡Bien!','¡Buen oído!','¡Eso es!']:['¡Ánimo!','¡A la próxima!','Escúchalo otra vez'])+'</b>'+corchea(ok);c.hidden=false;clearTimeout(cheerT);cheerT=setTimeout(()=>c.hidden=true,1600)}
 function homeTop(h){const days=new Set([...S.ap.map(r=>r.d),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),now=new Date(),wd=(now.getDay()+6)%7,hr=now.getHours();
 const w=el('div','',null||h);w.id='week';'LMXJVSD'.split('').forEach((l,i)=>{const d=new Date();d.setDate(d.getDate()-wd+i);const on=days.has(d.toLocaleDateString('sv')),c=el('span',on?'✓':'',w);c.className=(on?'on':'')+(i===wd?' now':'');c.setAttribute('data-d',l)});
-const g=el('div','',h);g.id='hello';g.innerHTML=corchea(true);el('p',(hr>=6&&hr<13?'Buenos días':hr>=13&&hr<21?'Buenas tardes':'Buenas noches')+(days.has(today())?'. ¡Hoy ya has afinado!':', ¿afinamos?'),g)}
+const g=el('div','',h);g.id='hello';el('p',(hr>=6&&hr<13?'Buenos días':hr>=13&&hr<21?'Buenas tardes':'Buenas noches')+(days.has(today())?'. ¡Hoy ya has afinado!':', ¿afinamos?'),g)}
 function deco(b,ico,done,total){b.insertAdjacentHTML('afterbegin','<span class="ico" aria-hidden="true">'+ico+'</span>');b.insertAdjacentHTML('beforeend','<span class="prog" aria-hidden="true"><i style="width:'+Math.round(100*done/total)+'%"></i></span>')}
 function home(){const h=$('home');h.textContent='';
 if(backupDue()){const w=el('div','',h);w.className='box warn';el('p','💾 Hace tiempo que no guardas una copia de tu progreso.',w);el('button','Hacer copia',w,()=>open_('backup')).className='act';el('button','Más tarde',w,()=>{S.backup=today();save();home()}).className='act'}const over=dayOver();homeTop(h);card(h,'Entrenamiento guiado','Ejercicios paso a paso',()=>go('pick'));h.lastChild.classList.add('guide');h.lastChild.insertAdjacentHTML('afterbegin','<span class="ico" aria-hidden="true">🎧</span>');if(dayOpen())shut(h.lastChild,'Entrenamiento guiado');card(h,'Lección diaria'+(over?' ✓':''),over?'¡Vuelve mañana! Toca para ver tus resultados de hoy.':'Nota en frío y 5 de cada especialidad',()=>go(over?'today':'day'));if(over)h.lastChild.classList.add('over');h.lastChild.classList.add('daily');if(dayOpen())h.lastChild.innerHTML=h.lastChild.innerHTML.replace('Lección diaria','Continuar reto');h.lastChild.insertAdjacentHTML('beforeend','<div class="steps">'+steps()+'</div>');
@@ -482,11 +484,11 @@ const leave=()=>{if(history.state)history.back();else{view='home';show()}};
 function warnExit(){const b=pop();el('h3','⚠️ ¿Salir del ejercicio?',b);el('p','Si sales, perderás el progreso de este ejercicio.',b);
 el('button','Continuar el ejercicio',b,closePop).className='card';el('button','Salir del ejercicio',b,()=>{leaving=true;closePop();leave()}).className='act danger'}
 $('back').onclick=()=>{if(started())warnExit();else leave()};
-addEventListener('popstate',e=>{if(!leaving&&started()){history.pushState({v:'les',arg:cur.id},'');warnExit();return}leaving=false;const h=e.state;view=h?h.v:'home';if(view==='path')trk=h.arg;if(view==='les'){cur=LES[h.arg];tab=cur.t==='abs'?'ap':cur.t}else tab=view==='learn'?'int':view==='day'?ORD.find(k=>!ended(k))||'ap':'ap';show()});
+addEventListener('popstate',e=>{if(!leaving&&started()){history.pushState({v:'les',arg:cur.id,d:((e.state&&e.state.d)||0)+1},'');warnExit();return}leaving=false;const h=e.state;view=h&&h.v!=='day'&&h.v!=='free'?h.v:'home';if(view==='path')trk=h.arg;if(view==='les'){cur=LES[h.arg];tab=cur.t==='abs'?'ap':cur.t}else tab=view==='learn'?'int':view==='day'?ORD.find(k=>!ended(k))||'ap':'ap';show()});
 function steps(){return ORD.map(k=>{const y=k==='ap'?!!done():solved(k),na=!y&&(k==='ap'?notePool().length<2:!pool(k).length);return'<span class="'+(y?'y':na?'na':'')+'"><i></i>'+TABS[k]+(y?' ✓':'')+'</span>'}).join('')}
 function segs(){const e=$('segs');e.hidden=view!=='les';if(e.hidden)return;const h=(S.run[cur.id]||{}).h||[];e.innerHTML=Array.from({length:LEN},(x,i)=>'<i class="'+(i<h.length?h[i]?'y':'x':'')+'"></i>').join('');e.setAttribute('aria-label',h.length+' de '+LEN+' ejercicios, '+h.filter(Boolean).length+' aciertos')}
 let waveT;function wave(sec,b){b=b||$('play');clearTimeout(waveT);document.querySelectorAll('.playing').forEach(x=>x.classList.remove('playing'));b.classList.add('playing');waveT=setTimeout(()=>b.classList.remove('playing'),sec*1000)}
-function feedback(ok,box){cheer(ok);try{navigator.vibrate&&navigator.vibrate(ok?30:[60,50,60])}catch(e){}if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=box.querySelector(ok?'.ok':'.bad')||box;b.animate(ok?{scale:['1','1.12','1']}:{translate:['0','-9px','9px','-5px','0']},{duration:350})}
+function feedback(ok,box){try{navigator.vibrate&&navigator.vibrate(ok?30:[60,50,60])}catch(e){}if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=box.querySelector(ok?'.ok':'.bad')||box;b.animate(ok?{scale:['1','1.12','1']}:{translate:['0','-9px','9px','-5px','0']},{duration:350})}
 function lock(){$('steps').hidden=view!=='day';if(view==='day')$('steps').innerHTML=steps();segs();[...$('nav').children].forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-pressed',k===tab);b.hidden=(learn&&(k==='ap'||k==='er'))||(k==='er'&&view!=='free');b.disabled=view==='day'&&!opened(k)})}
 // a lesson left halfway (or cut by closing the app) starts over
 let inLes=null,lastScreen='';const top_=()=>window.scrollTo(0,0);
@@ -579,6 +581,15 @@ const d=el('div','',b);d.className='dots';d.setAttribute('aria-label','Paso '+(i
 el('button',last?'Empezar':'Siguiente',b,()=>last?end():tutorial(i+1)).className='card';
 if(i)el('button','Atrás',b,()=>tutorial(i-1)).className='act';
 if(!last)el('button','Saltar',b,end).className='act'}
+// after a reload the browser keeps old entries: rewind to the first one
+// let the press be seen: buttons that change screen act a moment later
+let pressing=false;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||pressing===b||b.closest('#pop')&&!b.matches('.card')||!b.matches('.card,.act,#home button,#pick button,#start,#next,#go,#play,#grid>button,#foot button,.node button'))return;
+b.classList.add('press');setTimeout(()=>b.classList.remove('press'),170);
+if(!b.matches('#home button,#pick button,#next,.node button,#pop button'))return;
+e.stopImmediatePropagation();e.preventDefault();if(pressing)return;setTimeout(()=>{if(b.isConnected){pressing=b;b.click();pressing=false}},170)},true);
+addEventListener('touchstart',()=>{},{passive:true});
+if(history.state&&history.state.d)history.go(-history.state.d);
 show();
 if(!S.tut)tutorial();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
