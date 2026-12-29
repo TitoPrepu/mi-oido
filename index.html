@@ -429,8 +429,8 @@ const nextRec=(t,after)=>route(t).find(x=>x!==after&&!closed(x.id));
 const mastery=r=>r.st==='mastered'?100:Math.round(100*r.hist.reduce((a,b)=>a+b,0)/20);
 const stale=r=>r.due&&r.due<=today();
 // once a day, when the streak lights up
-function flame(){const t=today();if(S.flamed===t||!(S.ap.some(r=>r.d===t)||(S.days||{})[t]||(S.lesd||{})[t]))return;S.flamed=t;save();
-const o=el('div','',document.body);o.id='flame';o.setAttribute('role','status');el('span','🔥',o);const days=new Set([...S.ap.map(r=>r.d),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),x=new Date();let n=0;while(days.has(x.toLocaleDateString('sv'))){n++;x.setDate(x.getDate()-1)}
+function flame(){const t=today();if(S.flamed===t||!((S.days||{})[t]||(S.lesd||{})[t]))return;S.flamed=t;save();
+const o=el('div','',document.body);o.id='flame';o.setAttribute('role','status');el('span','🔥',o);const days=new Set([...(S.oldDays||[]),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),x=new Date();let n=0;while(days.has(x.toLocaleDateString('sv'))){n++;x.setDate(x.getDate()-1)}
 const box=el('div','',o);box.className='num';o.setAttribute('aria-label','Racha: '+n+' días');const old=el('b',n-1,box),nw=el('b',n,box);old.className='old';nw.className='new';
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)o.firstChild.animate([{filter:'grayscale(1)',transform:'scale(.6)'},{filter:'grayscale(1)',transform:'scale(.8)',offset:.25},{filter:'grayscale(0)',transform:'scale(1.35)',offset:.5},{filter:'grayscale(0)',transform:'scale(.95)',offset:.65},{filter:'grayscale(0)',transform:'scale(1.08)',offset:.8},{filter:'grayscale(0)',transform:'scale(1)'}],{duration:1400,fill:'forwards'});
 old.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-100%)',opacity:0}],{delay:700,duration:300,easing:'ease-in',fill:'forwards'});
@@ -469,7 +469,7 @@ if(navigator.share){try{await navigator.share({title:'Afina',text:'Entrena tu o�
 let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
 const b=pop();el('h3','Compartir Afina',b);el('p',ok?'Enlace copiado. Pégalo en un mensaje.':'Copia este enlace: '+url,b).style.userSelect='text';el('button','Cerrar',b,closePop).className='card'}
 // mascot, greeting and week
-function homeTop(h){const days=new Set([...S.ap.map(r=>r.d),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),now=new Date(),wd=(now.getDay()+6)%7,hr=now.getHours();
+function homeTop(h){const days=new Set([...(S.oldDays||[]),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),now=new Date(),wd=(now.getDay()+6)%7,hr=now.getHours();
 const card_=el('div','',h);card_.className='streak';const lit=days.has(today()),x=new Date();if(!lit)x.setDate(x.getDate()-1);let n=0;while(days.has(x.toLocaleDateString('sv'))){n++;x.setDate(x.getDate()-1)}
 const top=el('div','',card_);top.className='top';el('span','🔥',top).className=lit?'':'off';const tx=el('div','',top);el('b','Racha: '+n+(n===1?' día':' días'),tx);el('small',(hr>=6&&hr<13?'Buenos días':hr>=13&&hr<21?'Buenas tardes':'Buenas noches')+(lit?'. ¡Hoy ya has afinado!':', ¿afinamos?'),tx);
 const w=el('div','',card_);w.id='week';'LMXJVSD'.split('').forEach((l,i)=>{const d=new Date();d.setDate(d.getDate()-wd+i);const on=days.has(d.toLocaleDateString('sv')),c=el('span',on?'✓':'',w);c.className=(on?'on':'')+(i===wd?' now':'');c.setAttribute('data-d',l)});
@@ -560,6 +560,8 @@ function slide(){if(view===lastView)return;const back=depth(view)<depth(lastView
 // the path holds a fixed button, so its other children move instead of the whole box
 .flatMap(c=>c.querySelector('#next')?[...c.children].filter(x=>x.id!=='next'):[c])
 .forEach(c=>c.animate([{opacity:0,translate:(back?-40:40)+'px 0'},{opacity:1,translate:'0 0'}],{duration:240,easing:'ease-out'}))}
+// the streak needs a whole lesson. Days already earned with the old rule (before today) are kept.
+if(!S.oldDays){S.oldDays=[...new Set(S.ap.map(r=>r.d))].filter(d=>d<today());if(S.flamed===today()&&!((S.days||{})[today()]||(S.lesd||{})[today()]))delete S.flamed;save()}
 function show(){queueMicrotask(slide);player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;const from=inLes;if(inLes&&inLes!==here){drop(inLes);save()}inLes=here;const screen=[view,view==='les'?cur.id:view==='path'?trk==='abs':tab].join();if(screen!==lastScreen){lastScreen=screen;top_()}$('dir').replaceChildren(...DIRS);closePop();fix();clearTimeout(timer);note=null;q=null;$('bar').hidden=true;live.forEach(o=>{try{o.stop()}catch(e){}});
 prac=view==='free';learn=view==='learn';const isHome=view==='home',les=view==='les',lesson=view==='day'||prac||learn,d=done();
 if(les&&cur.key==='ctx')$('ctx').value='1';
@@ -572,7 +574,7 @@ if(view==='day'&&!ORD.some(k=>k==='ap'?notePool().length>1||done():pool(k).lengt
 const wheelOn=lesson&&tab==='ap',used=view==='day'&&tab!=='ap'&&solved(tab);
 $('ap').hidden=!wheelOn;$('ex').hidden=!(les||(lesson&&tab!=='ap'));$('ctx').hidden=les||view==='day'||view==='free'||tab!=='ch';$('dir').hidden=!learn||tab!=='int';$('play').hidden=learn||used;$('nx').hidden=true;
 $('rem').hidden=view!=='stats'||!(window.Capacitor&&window.Capacitor.Plugins.LocalNotifications);
-let streak=0;const days=new Set([...S.ap.map(r=>r.d),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),x=new Date(),lit=days.has(today());if(!lit)x.setDate(x.getDate()-1);while(days.has(x.toLocaleDateString('sv'))){streak++;x.setDate(x.getDate()-1)}
+let streak=0;const days=new Set([...(S.oldDays||[]),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]),x=new Date(),lit=days.has(today());if(!lit)x.setDate(x.getDate()-1);while(days.has(x.toLocaleDateString('sv'))){streak++;x.setDate(x.getDate()-1)}
 $('info').innerHTML='<span aria-hidden="true">Racha:</span><span aria-hidden="true"'+(lit?'':' class="off"')+'>🔥</span><span aria-hidden="true">'+streak+'</span>';$('info').setAttribute('role','img');$('info').setAttribute('aria-label','Racha: '+streak+' días, '+(lit?'activa hoy':'pendiente hoy'));
 if(isHome){home();flame()}$('pick').hidden=view!=='pick';if(view==='pick')pickView();if(view==='path')path();stats();
 if(les){const r=get(cur.id);$('tools').hidden=r.st==='done';$('mark').classList.toggle('on',r.st==='mastered');$('mark').setAttribute('aria-label',r.st==='mastered'?'Ejercicio dominado':'Ejercicio no dominado');
