@@ -426,23 +426,24 @@ return head+'<p>'+(bk==='ctx'?'Desde el bajo: ':'Desde la fundamental: ')+SPELL[
 function listen(to,name,key,j){const b=el('button','',to,()=>{play(j);wave(key==='ap'?1.6:length(key,j),b)});b.className='listen';b.innerHTML=PI+name;return b}
 // interval songs: each mp3 sits next to index.html. Fields: file, title, where to listen, staff notes [step from C4, accidental, syllable] (only public-domain melodies)
 const SONGS={1:['2menor','Tiburón','En las dos notas que se alternan al principio.',[[2],[3]]],
-2:['2mayor','Campanero','Entre «cam» y «pa».',[[0,'','cam'],[1,'','pa'],[2,'','ne'],[0,'','ro']]],
+2:['2mayor','Campanero','Entre «cam» y «pa».',[[1,'','cam'],[2,'','pa'],[3,'♯','ne'],[1,'','ro']]],
 3:['3menor','Greensleeves','Entre la primera y la segunda nota.',[[5],[7],[8],[9]]],
-4:['3mayor','Oh When the Saints','Entre «Oh» y «when».',[[0,'','Oh'],[2,'','when'],[3,'','the'],[4,'','saints']]],
+4:['3mayor','Oh When the Saints','Entre «Oh» y «when».',[[-1,'♭','Oh'],[1,'','when'],[2,'♭','the'],[3,'','saints']]],
 5:['4justa','Harry Potter','Entre las dos primeras notas: Si y Mi.',[[-1],[2]]],
 6:['tritono','Regreso al futuro','Entre la segunda y la tercera nota del extracto: Do♯ y Fa𝄪.',[[0,'♯'],[3,'𝄪']]],
-7:['5justa','Star Wars','En el primer gran salto del tema principal.',[[4],[8]]],
+7:['5justa','Star Wars','En el primer gran salto del tema principal.',[[6,'♭'],[10]]],
 8:['6menor','Vals de Chopin (do♯ menor)','Entre las dos primeras notas.',[[4,'♯'],[9],[8,'♯'],[7,'♯']]],
 9:['6mayor','Nocturno de Chopin','Entre las dos primeras notas.',[[6,'♭'],[11],[10],[11]]],
-10:['7menor','The Winner Takes It All','En el estribillo, entre «wi-» y «-nner».',[[1,'','wi'],[7,'','nner']]],
+10:['7menor','The Winner Takes It All','En el estribillo, entre «wi-» y «-nner».',[[4,'♯','wi'],[10,'♯','nner']]],
 11:['7mayor','Superman','En la segunda parte del tema principal: el salto del Do al Si largo.',[[0],[6]]],
-12:['8justa','Somewhere Over the Rainbow','Entre «Some» y «where».',[[0,'','Some'],[7,'','where']]]};
+12:['8justa','Somewhere Over the Rainbow','Entre «Some» y «where».',[[5,'♭','Some'],[12,'♭','where']]]};
 const clips={},player=new Audio();
 Object.entries(SONGS).forEach(([n,[f]])=>fetch(f+'.mp3').then(r=>r.ok?r.blob():null).then(b=>{if(b)clips[n]=URL.createObjectURL(b)}).catch(()=>{}));
 // the first two notes are the interval: highlighted
 function songStaff(notes){let g='';for(let y=30;y<=70;y+=10)g+='<path d="M6 '+y+'H254" stroke="currentColor" opacity=".4"/>';
 g+='<rect x="30" y="8" width="96" height="86" rx="10" fill="#f2b705" opacity=".25"/>';
-notes.forEach(([st,a,syl],i)=>{const x=52+i*56,y=80-st*5;if(st<=0)g+='<path d="M'+(x-12)+' 80h24" stroke="currentColor"/>';
+notes.forEach(([st,a,syl],i)=>{const x=52+i*56,y=80-st*5;if(st>=12)g+='<path d="M'+(x-12)+' 20h24" stroke="currentColor"/>';
+if(st<=0)g+='<path d="M'+(x-12)+' 80h24" stroke="currentColor"/>';
 g+='<ellipse cx="'+x+'" cy="'+y+'" rx="7" ry="5" fill="currentColor"/><path d="M'+(x+6)+' '+y+'v'+(st<6?-28:28)+'" stroke="currentColor" stroke-width="2"/>'+(a?'<text x="'+(x-20)+'" y="'+(y+5)+'" fill="currentColor" font-size="16">'+a+'</text>':'')+(syl?'<text x="'+x+'" y="112" text-anchor="middle" fill="currentColor" font-size="13" font-weight="'+(i<2?800:400)+'">'+syl+'</text>':'')});
 return'<svg viewBox="0 0 260 118" role="img" aria-label="Partitura con el intervalo marcado">'+g+'</svg>'}
 function songBtn(to,n){if(!SONGS[n])return;const[,title,where,notes]=SONGS[n],c=el('div','',to);c.className='song';
