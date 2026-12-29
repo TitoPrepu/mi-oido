@@ -179,6 +179,19 @@ header>span{display:flex;align-items:center;gap:6px}#help{flex:none;width:38px;h
 #tip p{margin:0;font-size:.92rem;line-height:1.4;display:flex;gap:10px}#tip p::before{content:'💡';font-size:1.3rem;line-height:1.2}
 #tip button{display:block;margin:4px 0 0 auto;background:none;border:0;box-shadow:none;color:#22262e;font-weight:800;min-height:36px;padding:4px 8px}
 #tip>div::after{content:'';position:absolute;left:var(--arrow);width:14px;height:14px;margin-left:-7px;background:#fff;transform:rotate(45deg)}#tip>.down::after{top:-7px}#tip>.up::after{bottom:-7px}
+#res{position:fixed;left:0;right:0;bottom:0;z-index:18;max-width:480px;margin:0 auto;max-height:80vh;overflow-y:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:5px solid var(--ok);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px #0007;text-align:center}
+#res.x{border-color:var(--bad)}#res>b{display:block;font-size:1.15rem}#res p{margin:2px 0}
+#res .pair{display:flex;gap:8px;margin:8px 0}#res .hear{flex:1;padding:12px 6px;border:2px solid #3474e0;border-radius:14px;background:#2456b326}
+#res .more{display:block;margin:0 auto 8px;background:none;border:0;text-decoration:underline;font-size:.9rem;padding:6px}
+#res .go{position:sticky;bottom:0;box-shadow:0 0 0 8px var(--bg);display:block;width:100%;padding:14px;margin-top:6px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:6px 0}.chips small{width:86px;text-align:right}.chips span{padding:4px 10px;border-radius:99px;border:2px solid var(--line)}.chips .dif{background:#f2b705;border-color:#f2b705;color:#17222e;font-weight:800}
+#res{overscroll-behavior:contain;touch-action:none}#res.open{touch-action:pan-y}
+#resbg{position:fixed;inset:0;z-index:17;background:#0007;touch-action:none}
+#res .top{position:sticky;top:-12px;z-index:1;display:block;width:100%;margin:-4px 0 4px;padding:8px;border:0;background:var(--bg);text-decoration:underline;font-size:.9rem}
+#res>b.tap{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+.hearbox{cursor:pointer;transition:scale .12s,filter .12s}.hearbox:active{scale:.98;filter:brightness(1.25)}
+#res .hear .pi{width:28px;height:28px}
+.who{display:block;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--acc)}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="120" height="120"><g fill="#fff"><ellipse cx="195" cy="350" rx="55" ry="40"/><path d="M228 130h22v220h-22z"/><path d="M250 130l110 45v75l-110-55z"/></g></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><button id="help" aria-label="Ver la explicación de esta pantalla" hidden>?</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
 <p id="info"></p><div id="home"></div><div id="pick" hidden></div><div id="foot"><button id="bk" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H3V3z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>Guardar progreso</button><button id="sh" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button></div><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
@@ -262,7 +275,69 @@ const right=o=>{if(o===-1)return!!q.other&&q.i!==q.opts[0];const[k,i]=parse(o);i
 return(k===q.key&&i===q.i)||(!!shape(k,i)&&shape(k,i)===shape(q.key,q.i))};
 const length=(k,i)=>k==='sc'?(2*SETS[k][i][1].length+1)*.42+.8:k==='ctx'?5.6:k==='int'?2.2:2.6;
 function compareButton(fn){const b=el('button','🔁 Comparar: lo que era y lo que elegiste',$('th'),fn);b.className='act compare';$('th').prepend(b)}
-function compare(){const[k,i]=parse(q.pick),ref=q.ref;q.ref=true;play(q.i);play(i,k,length(q.key,q.i)+.4);q.ref=ref}
+// the chosen chord in the root and inversion that sound closest to what was played
+const isChord=k=>k==='ch'||k==='inv';
+function closest(played,shapes){const gap=(a,b)=>a.reduce((s,x)=>s+Math.min(...b.map(y=>Math.abs(x-y))),0);let best;
+shapes.forEach((v,k)=>{for(let off=-17;off<=17;off++){const notes=v.map(x=>played.root+off+x),common=notes.filter(n=>played.notes.includes(n)).length,
+score=100*common-gap(notes,played.notes)-gap(played.notes,notes)+(notes[0]===played.notes[0]?.5:0)+((off%12+12)%12===0?.25:0)-Math.abs(off)/1000;
+if(!best||score>best.score)best={score,notes,inv:k,pc:(off%12+12)%12}}});return best}
+function near(key,i){if(!q||!isChord(q.key)||!isChord(key)||i<0)return;const v=SETS[key][i][1],
+shapes=key==='inv'?[v]:v.map((x,k)=>[...v.slice(k),...v.slice(0,k).map(y=>y+12)]);
+return closest({root:q.root,notes:SETS[q.key][q.i][1].map(x=>q.root+x)},shapes)}
+function nearBox(){const[k,i]=parse(q.pick),m=near(k,i);if(!m)return;// same real pitches as the correct answer: theory() takes the chord's root
+const name=SETS[k][i][0],root=q.root+m.pc;
+$('th').insertAdjacentHTML('beforeend','<p><b>Lo que elegiste, en su forma más parecida a lo que sonó:</b></p>'+theory(k,name,root,q.mode,k==='ch'?m.inv:0))}
+// result sheet: what happened, both sounds and the next button, with no scrolling
+const PCN={Do:0,Re:2,Mi:4,Fa:5,Sol:7,La:9,Si:11},pcOf=n=>{const m=n.match(/^(Do|Re|Mi|Fa|Sol|La|Si)(.*)$/);if(!m)return;const a=m[2].trim();return(PCN[m[1]]+({'♯':1,'♭':11,'𝄪':2,'𝄫':10}[a]||0))%12};
+const namesIn=html=>{const d=document.createElement('div');d.innerHTML=html;const p=[...d.querySelectorAll('p')].find(x=>x.textContent.startsWith('Notas:'));return p?p.textContent.slice(6).split('–').map(x=>x.trim()):[]};
+function chips(to,title,mine,other){if(!mine.length)return;const o=other.map(pcOf),row=el('div','',to);row.className='chips';el('small',title,row);mine.forEach(n=>el('span',n,row).className=o.length&&!o.includes(pcOf(n))?'dif':'')}
+function sheet(){const old=$('res'),ok=q&&q.done&&q.pick!==undefined&&q.key!=='ap'&&['les','day','free'].includes(view)&&!$('ex').hidden;
+if(ok&&old&&old.q===q)return;
+if(old)old.remove();const oldBg=$('resbg');if(oldBg)oldBg.remove();document.body.style.paddingBottom='';document.documentElement.style.overflow='';
+if(!ok)return;
+const good=q.good,name=lab(q.key,SETS[q.key][q.i][0]),bg=el('div','',document.body),r=el('div','',document.body);bg.id='resbg';bg.hidden=true;r.id='res';r.q=q;r.className=good?'y':'x';r.setAttribute('role','status');
+let picked;if(!good&&q.pick!==-1&&!right(q.pick)){const[k,i]=parse(q.pick);picked={k,i,n:SETS[k][i][0],m:near(k,i)}}
+let open=()=>{};
+const top=picked&&el('button','Ocultar ▾',r,()=>open(false));if(top){top.className='top';top.hidden=true}
+const title=el('b',good?'¡Correcto!':(q.late?'Fuera de tiempo. ':'')+'Era '+name,r);
+if(picked)el('p','Elegiste '+lab(picked.k,picked.n),r);
+if(!good){const row=el('div','',r);row.className='pair';
+// each button shows moving bars while its sound plays; the boxes below trigger the same thing
+const hear=(label,sec,fn)=>{const b=el('button','',row,()=>{fn();wave(sec,b)});b.className='hear listen';b.innerHTML=PI+label;return b};
+const b1=hear('Lo que sonó',length(q.key,q.i),()=>play(q.i));
+if(picked){const b2=hear('Lo que elegiste',length(picked.k,picked.i),()=>play(picked.i,picked.k,undefined,picked.m));
+const why=el('div','',r);why.hidden=true;
+const m=picked.m,a=theory(q.key,SETS[q.key][q.i][0],q.root,q.mode),b=theory(picked.k,picked.n,m?q.root+m.pc:q.root,q.mode,m&&picked.k==='ch'?m.inv:0),na=namesIn(a),nb=namesIn(b);
+chips(why,'Sonó',na,nb);chips(why,'Respondiste',nb,na);
+marked(why,'Sonó',a,na,nb,q.key,b1);marked(why,'Respondiste',b,nb,na,picked.k,b2);
+const more=el('button','Ver por qué ▴',r,()=>open(why.hidden));more.className='more';
+// only position and opacity are animated: the phone can move them without redoing the layout
+let moving=[];const show_=v=>{why.hidden=!v;top.hidden=!v};
+open=v=>{if(v===r.classList.contains('open'))return;moving.forEach(x=>x.cancel());moving=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,go=r.querySelector('.go');if(!v){r.scrollTop=0;top.hidden=true}
+const h0=r.offsetHeight;r.classList.toggle('open',v);more.textContent=v?'Ocultar ▾':'Ver por qué ▴';document.documentElement.style.overflow=v?'hidden':'';
+if(v)show_(true);bg.hidden=false;
+if(calm){show_(v);bg.hidden=!v;return}
+const d=Math.abs(r.offsetHeight-(v?h0:(why.hidden=true,r.offsetHeight)));if(!v)why.hidden=false;
+const o={duration:300,easing:'cubic-bezier(.25,.8,.25,1)',fill:'both'},slide=(e,k)=>e.animate(v?[{translate:'0 '+k+'px'},{translate:'0 0'}]:[{translate:'0 0'},{translate:'0 '+k+'px'}],o);
+// the sheet slides while the bottom button moves the opposite way, so it stays put
+moving=[slide(r,d),bg.animate([{opacity:v?0:1},{opacity:v?1:0}],o)];if(go)moving.push(slide(go,-d));
+moving[0].onfinish=()=>{show_(v);bg.hidden=!v;moving.forEach(x=>x.cancel());moving=[]}};
+title.onclick=()=>open(why.hidden);title.className='tap';bg.onclick=()=>open(false)}}
+// swipe up opens the sheet; swiping down while already at its top closes it
+let sy=null,atTop=true;r.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;atTop=r.scrollTop<=0},{passive:true});
+r.addEventListener('touchend',e=>{if(sy===null)return;const dy=e.changedTouches[0].clientY-sy,shown=r.classList.contains('open');sy=null;if(!shown&&dy<-40)open(true);else if(shown&&atTop&&dy>60)open(false)},{passive:true});
+['touchmove','wheel'].forEach(t=>bg.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+const nx=$('nx');if(!nx.hidden&&nx.offsetParent)el('button',nx.textContent,r,()=>nx.click()).className='go';
+document.body.style.paddingBottom=r.offsetHeight+'px';
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)r.animate([{translate:'0 100%'},{translate:'0 0'}],{duration:460,easing:'cubic-bezier(.22,.8,.24,1)'})}
+// a theory box headed "Sonó" or "Respondiste", with the notes that differ painted on its staff
+function marked(to,head,html,mine,other,key,btn){const d=el('div','',to);d.innerHTML=html;d.className='hearbox';d.onclick=()=>btn.click();d.firstChild.insertAdjacentHTML('afterbegin','<small class="who">'+head+' · toca para oír</small>');
+const svg=d.querySelector('svg');if(!svg)return;const o=other.map(pcOf),notes=[...svg.querySelectorAll('ellipse')];
+// a descending interval is named top to bottom but drawn bottom to top
+if(key==='int'&&q.mode===1)notes.reverse();
+notes.forEach((n,i)=>{if(mine[i]&&o.length&&!o.includes(pcOf(mine[i]))){n.style.stroke='#f2b705';n.style.strokeWidth='4';n.setAttribute('data-dif','')}})}
+function compare(){const[k,i]=parse(q.pick),ref=q.ref;q.ref=true;play(q.i);play(i,k,length(q.key,q.i)+.4,near(k,i));q.ref=ref}
 function renderQ(){const set=SETS[q.key];$('grid').textContent='';$('grid').className='';$('th').textContent='';
 q.opts.forEach(j=>{const[k,i]=j===-1?[q.key,j]:parse(j),b=el('button',i<0?'Otra nota':lab(k,SETS[k][i][0]),$('grid'),()=>answer(j));if(q.done){if(right(j))b.classList.add('ok');else if(j===q.pick)b.classList.add('bad')}});
 $('play').hidden=false;$('nx').hidden=!q.done;$('nx').textContent='Siguiente';
@@ -270,15 +345,16 @@ $('msg').textContent=q.done?(q.good?'Correcto: ':q.late?'Fuera de tiempo. Era ':
 if(q.done&&['int','ch','ctx','inv','sc'].includes(q.key))$('th').innerHTML=theory(q.key,set[q.i][0],q.root,q.mode);
 document.querySelectorAll('.songhint').forEach(x=>x.remove());
 const noRef=q.done&&!q.good&&q.key==='ap';if(noRef){$('play').hidden=true;$('msg').textContent=(q.late?'Fuera de tiempo. Era ':'Era ')+lab(q.key,set[q.i][0]);$('grid').querySelectorAll('button').forEach(b=>b.disabled=true)}
-if(!noRef&&q.done&&!q.good&&q.pick!==-1&&!right(q.pick))compareButton(compare)}
-function play(i,as,wait){if(!q)return;let t=wait?ctx.currentTime+.1+wait:audio();if(i<0)return;if(view==='day'&&S.dayOn!==today()){S.dayOn=today();save()}wave(length(as||q.key,i)+(wait||0));const {root:R,kind:k,mode}=q,key=as||q.key,v=SETS[key][i][1],r=q.lib&&key==='int'&&mode===1?R-v[0]:R,o=q.lib&&(key==='ch'||key==='ctx')?libOpt(key,i):{},arp=q.lib&&libArp,w=o.inv&&key==='ch'?[...v.slice(o.inv),...v.slice(0,o.inv).map(x=>x+12)]:v;if(!q.done&&!q.t0){q.t0=Date.now()+(q.key==='ap'?1900:0);save()}
+if(!noRef&&q.done&&!q.good&&q.pick!==-1&&!right(q.pick)){}queueMicrotask(sheet)}
+function play(i,as,wait,alt){if(!q)return;let t=wait?ctx.currentTime+.1+wait:audio();if(i<0)return;if(view==='day'&&S.dayOn!==today()){S.dayOn=today();save()}wave(length(as||q.key,i)+(wait||0));const {root:R,kind:k,mode}=q,key=as||q.key,v=SETS[key][i][1],r=q.lib&&key==='int'&&mode===1?R-v[0]:R,o=q.lib&&(key==='ch'||key==='ctx')?libOpt(key,i):{},arp=q.lib&&libArp,w=o.inv&&key==='ch'?[...v.slice(o.inv),...v.slice(0,o.inv).map(x=>x+12)]:v;if(!q.done&&!q.t0){q.t0=Date.now()+(q.key==='ap'?1900:0);save()}
 const chord=(c,at,d)=>c.forEach(s=>tone(r+s,at,d,k,.25/Math.sqrt(c.length)));
-if(key==='ap'){if(!q.ref){for(let n=0;n<14;n++,t+=.09)tone(36+Math.random()*60,t,.14,0,.07);t+=.6}tone(36+12*(q.mode+q.kind)+v[0],t,1.5,0,.22)}
+if(alt)alt.notes.forEach(m=>tone(m,t,2.2,k,.25/Math.sqrt(alt.notes.length)));
+else if(key==='ap'){if(!q.ref){for(let n=0;n<14;n++,t+=.09)tone(36+Math.random()*60,t,.14,0,.07);t+=.6}tone(36+12*(q.mode+q.kind)+v[0],t,1.5,0,.22)}
 else if(key==='int'){const p=mode===1?[v[0],0]:[0,v[0]];if(mode===2)chord(p,t,1.8);else p.forEach((s,j)=>tone(r+s,t+j*.8,.75,k,.22))}
 else if(key==='ch'||key==='inv'){if(arp)w.forEach((s,j)=>tone(r+s,t+j*.35,(w.length-j)*.35+1.4,k,.2));else chord(w,t,2.2)}
 else if(key==='ctx')[[0,3,7],v,[7,12,15],[7,11,14]].forEach((c,j)=>{if(arp&&j===1)c.forEach((s,n)=>tone(r+s,t+1.3+n*.22,1.25-n*.22,k,.2));else chord(c,t+j*1.3,1.25)});
 else{const down=SETS[key][i][0]==='Menor melódica'?[0,2,3,5,7,8,10]:v;const s=[...v,12,...[...down].reverse()];tone(r-12,t,s.length*.42+.6,1,.1);s.forEach((n,j)=>tone(r+n,t+j*.42,.4,k,.2))}}
-function answer(j){const[jk,ji]=j===-1?[q.key,j]:parse(j);if(q.done){if(j!==-1&&right(j))play(q.i);else play(ji,jk);return}
+function answer(j){const[jk,ji]=j===-1?[q.key,j]:parse(j);if(q.done){if(j!==-1&&right(j))play(q.i);else play(ji,jk,undefined,near(jk,ji));return}
 const set=SETS[q.key],name=set[q.i][0],k=q.key+name;q.late=!!q.sec&&q.t0&&Date.now()-q.t0>q.sec*1000;const ok=right(j)&&!q.late;q.done=true;q.pick=j;q.good=ok;
 note_(k,ok);if(view==='day')today_().push({t:tab,n:name,ok:+ok});if(q.key!=='inv')mark(k,ok);
 if(view==='les')record(ok);
@@ -488,7 +564,7 @@ o.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.87},{opacity:0}
 const lost=R=>!!R&&R.n-R.ok>=3;
 function record(ok){const id=cur.id,r=S.les[id]=get(id),R=S.run[id]=S.run[id]||{n:0,ok:0};if(R.was===undefined)R.was=r.st==='done';r.n++;r.ok+=+ok;R.n++;R.ok+=+ok;R.h=[...(R.h||[]),+ok];r.last=today();r.hist=[...r.hist,+ok].slice(-20);S.at[cur.t]=S.at[atKey(cur.t)]=id;
 if(R.n===LEN||lost(R)){const pass=R.ok>=8;if(pass){if(!R.was)S.lesd={...S.lesd,[today()]:1};r.st='done';$('tools').hidden=true}r.box=pass?Math.min((r.box||0)+1,5):1;const d=new Date();d.setDate(d.getDate()+[0,1,3,7,14,30][r.box]);r.due=d.toLocaleDateString('sv')}}
-function finish(){const R_=S.run[cur.id];if(R_&&R_.n){const R2={n:R_.n,ok:R_.ok};queueMicrotask(()=>ring(R2))}top_();const R=S.run[cur.id],p=Math.round(100*R.ok/R.n),n=nextRec(cur.t,cur);
+function finish(){queueMicrotask(sheet);const R_=S.run[cur.id];if(R_&&R_.n){const R2={n:R_.n,ok:R_.ok};queueMicrotask(()=>ring(R2))}top_();const R=S.run[cur.id],p=Math.round(100*R.ok/R.n),n=nextRec(cur.t,cur);
 delete S.run[cur.id];delete S.pend['les:'+cur.id];save();flame();['ex','ap','tools','segs'].forEach(i=>$(i).hidden=true);$('msg').textContent='';$('th').textContent='';
 const f=$('fin'),pass=p>=80;f.innerHTML='<div class="th win"><div class="big">'+(pass?'🎉':'💪')+'</div><h2>'+(pass?'¡Enhorabuena!':rnd(['¡Casi lo tienes!','¡No te rindas!','¡Sigue así, vas avanzando!','¡A por la siguiente ronda!']))+'</h2><p>'+(pass?'Ejercicio superado con un <b>'+p+' %</b>':(lost(R)?'<b>Ejercicio no superado.</b> Con 3 fallos ya no se puede llegar al 80 %. ':'')+'Has logrado un <b>'+p+' %</b>. Con un 80 % lo superas: cada intento entrena tu oído.')+'</p><p>'+cur.name+' · '+R.ok+' de '+R.n+' aciertos</p></div>';
 if(pass)for(let k=0;k<40;k++){const c=el('i','',f);c.className='conf';c.style.cssText='left:'+Math.random()*100+'%;background:'+['#ffd21f','#2457b3','#17704a','#e4572e'][k%4]+';animation-delay:'+Math.random()*.8+'s';c.onanimationend=()=>c.remove()}
@@ -612,7 +688,7 @@ function slide(){if(view===lastView)return;const back=depth(view)<depth(lastView
 .forEach(c=>c.animate([{opacity:0,translate:(back?-40:40)+'px 0'},{opacity:1,translate:'0 0'}],{duration:240,easing:'ease-out'}))}
 // the streak needs a whole lesson. Days already earned with the old rule (before today) are kept.
 if(!S.oldDays){S.oldDays=[...new Set(S.ap.map(r=>r.d))].filter(d=>d<today());if(S.flamed===today()&&!((S.days||{})[today()]||(S.lesd||{})[today()]))delete S.flamed;save()}
-function show(){queueMicrotask(slide);planTip();libPast=false;libBox.hidden=true;$('grid').style.paddingBottom='';player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;const from=inLes;if(inLes&&inLes!==here){drop(inLes);save()}inLes=here;const screen=[view,view==='les'?cur.id:view==='path'?trk==='abs':tab].join();if(screen!==lastScreen){lastScreen=screen;top_()}$('dir').replaceChildren(...DIRS);closePop();fix();clearTimeout(timer);note=null;q=null;$('bar').hidden=true;live.forEach(o=>{try{o.stop()}catch(e){}});
+function show(){queueMicrotask(sheet);queueMicrotask(slide);planTip();libPast=false;libBox.hidden=true;$('grid').style.paddingBottom='';player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;const from=inLes;if(inLes&&inLes!==here){drop(inLes);save()}inLes=here;const screen=[view,view==='les'?cur.id:view==='path'?trk==='abs':tab].join();if(screen!==lastScreen){lastScreen=screen;top_()}$('dir').replaceChildren(...DIRS);closePop();fix();clearTimeout(timer);note=null;q=null;$('bar').hidden=true;live.forEach(o=>{try{o.stop()}catch(e){}});
 prac=view==='free';learn=view==='learn';const isHome=view==='home',les=view==='les',lesson=view==='day'||prac||learn,d=done();
 if(les&&cur.key==='ctx')$('ctx').value='1';
 $('title').textContent=les?cur.name:view==='path'?(trk==='abs'?'Oído absoluto':'Oído relativo'):TITLE[view];
