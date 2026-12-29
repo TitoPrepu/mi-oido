@@ -192,6 +192,7 @@ header>span{display:flex;align-items:center;gap:6px}#help{flex:none;width:38px;h
 .hearbox{cursor:pointer;transition:scale .12s,filter .12s}.hearbox:active{scale:.98;filter:brightness(1.25)}
 #res .hear .pi{width:28px;height:28px}
 .who{display:block;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--acc)}
+body.sheeted #th,body.sheeted.has-go #msg{display:none}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="120" height="120"><g fill="#fff"><ellipse cx="195" cy="350" rx="55" ry="40"/><path d="M228 130h22v220h-22z"/><path d="M250 130l110 45v75l-110-55z"/></g></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><button id="help" aria-label="Ver la explicación de esta pantalla" hidden>?</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
 <p id="info"></p><div id="home"></div><div id="pick" hidden></div><div id="foot"><button id="bk" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H3V3z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>Guardar progreso</button><button id="sh" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button></div><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
@@ -293,29 +294,31 @@ const namesIn=html=>{const d=document.createElement('div');d.innerHTML=html;cons
 function chips(to,title,mine,other){if(!mine.length)return;const o=other.map(pcOf),row=el('div','',to);row.className='chips';el('small',title,row);mine.forEach(n=>el('span',n,row).className=o.length&&!o.includes(pcOf(n))?'dif':'')}
 function sheet(){const old=$('res'),ok=q&&q.done&&q.pick!==undefined&&q.key!=='ap'&&['les','day','free'].includes(view)&&!$('ex').hidden;
 if(ok&&old&&old.q===q)return;
-if(old)old.remove();const oldBg=$('resbg');if(oldBg)oldBg.remove();document.body.style.paddingBottom='';document.documentElement.style.overflow='';
+if(old)old.remove();const oldBg=$('resbg');if(oldBg)oldBg.remove();document.body.style.paddingBottom='';document.body.classList.remove('sheeted','has-go');document.documentElement.style.overflow='';
 if(!ok)return;
 const good=q.good,name=lab(q.key,SETS[q.key][q.i][0]),bg=el('div','',document.body),r=el('div','',document.body);bg.id='resbg';bg.hidden=true;r.id='res';r.q=q;r.className=good?'y':'x';r.setAttribute('role','status');
 let picked;if(!good&&q.pick!==-1&&!right(q.pick)){const[k,i]=parse(q.pick);picked={k,i,n:SETS[k][i][0],m:near(k,i)}}
 let open=()=>{};
-const top=picked&&el('button','Ocultar ▾',r,()=>open(false));if(top){top.className='top';top.hidden=true}
-const title=el('b',good?'¡Correcto!':(q.late?'Fuera de tiempo. ':'')+'Era '+name,r);
+const card=theory(q.key,SETS[q.key][q.i][0],q.root,q.mode);
+const top=card&&el('button','Ocultar ▾',r,()=>open(false));if(top){top.className='top';top.hidden=true}
+const title=el('b',good?'¡Correcto! '+name:(q.late?'Fuera de tiempo. ':'')+'Era '+name,r);
 if(picked)el('p','Elegiste '+lab(picked.k,picked.n),r);
-if(!good){const row=el('div','',r);row.className='pair';
+const row=el('div','',r);row.className='pair';
 // each button shows moving bars while its sound plays; the boxes below trigger the same thing
 const hear=(label,sec,fn)=>{const b=el('button','',row,()=>{fn();wave(sec,b)});b.className='hear listen';b.innerHTML=PI+label;return b};
 const b1=hear('Lo que sonó',length(q.key,q.i),()=>play(q.i));
+if(card){const why=el('div','',r);why.hidden=true;
 if(picked){const b2=hear('Lo que elegiste',length(picked.k,picked.i),()=>play(picked.i,picked.k,undefined,picked.m));
-const why=el('div','',r);why.hidden=true;
-const m=picked.m,a=theory(q.key,SETS[q.key][q.i][0],q.root,q.mode),b=theory(picked.k,picked.n,m?q.root+m.pc:q.root,q.mode,m&&picked.k==='ch'?m.inv:0),na=namesIn(a),nb=namesIn(b);
+const m=picked.m,b=theory(picked.k,picked.n,m?q.root+m.pc:q.root,q.mode,m&&picked.k==='ch'?m.inv:0),na=namesIn(card),nb=namesIn(b);
 chips(why,'Sonó',na,nb);chips(why,'Respondiste',nb,na);
-marked(why,'Sonó',a,na,nb,q.key,b1);marked(why,'Respondiste',b,nb,na,picked.k,b2);
-const more=el('button','Ver por qué ▴',r,()=>open(why.hidden));more.className='more';
+marked(why,'Sonó',card,na,nb,q.key,b1);marked(why,'Respondiste',b,nb,na,picked.k,b2)}
+else marked(why,'Sonó',card,namesIn(card),[],q.key,b1);
+const more=el('button',good?'Ver tarjeta ▴':'Ver por qué ▴',r,()=>open(true));more.className='more';
 // only position and opacity are animated: the phone can move them without redoing the layout
 let moving=[];const show_=v=>{why.hidden=!v;top.hidden=!v};
 open=v=>{if(v===r.classList.contains('open'))return;moving.forEach(x=>x.cancel());moving=[];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,go=r.querySelector('.go');if(!v){r.scrollTop=0;top.hidden=true}
-const h0=r.offsetHeight;r.classList.toggle('open',v);more.textContent=v?'Ocultar ▾':'Ver por qué ▴';document.documentElement.style.overflow=v?'hidden':'';
+const h0=r.offsetHeight;r.classList.toggle('open',v);more.hidden=v;document.documentElement.style.overflow=v?'hidden':'';
 if(v)show_(true);bg.hidden=false;
 if(calm){show_(v);bg.hidden=!v;return}
 const d=Math.abs(r.offsetHeight-(v?h0:(why.hidden=true,r.offsetHeight)));if(!v)why.hidden=false;
@@ -323,13 +326,13 @@ const o={duration:300,easing:'cubic-bezier(.25,.8,.25,1)',fill:'both'},slide=(e,
 // the sheet slides while the bottom button moves the opposite way, so it stays put
 moving=[slide(r,d),bg.animate([{opacity:v?0:1},{opacity:v?1:0}],o)];if(go)moving.push(slide(go,-d));
 moving[0].onfinish=()=>{show_(v);bg.hidden=!v;moving.forEach(x=>x.cancel());moving=[]}};
-title.onclick=()=>open(why.hidden);title.className='tap';bg.onclick=()=>open(false)}}
+title.onclick=()=>open(why.hidden);title.className='tap';bg.onclick=()=>open(false)}
 // swipe up opens the sheet; swiping down while already at its top closes it
 let sy=null,atTop=true;r.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;atTop=r.scrollTop<=0},{passive:true});
 r.addEventListener('touchend',e=>{if(sy===null)return;const dy=e.changedTouches[0].clientY-sy,shown=r.classList.contains('open');sy=null;if(!shown&&dy<-40)open(true);else if(shown&&atTop&&dy>60)open(false)},{passive:true});
 ['touchmove','wheel'].forEach(t=>bg.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const nx=$('nx');if(!nx.hidden&&nx.offsetParent)el('button',nx.textContent,r,()=>nx.click()).className='go';
-document.body.style.paddingBottom=r.offsetHeight+'px';
+document.body.style.paddingBottom=r.offsetHeight+'px';document.body.classList.add('sheeted');document.body.classList.toggle('has-go',!!r.querySelector('.go'));
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)r.animate([{translate:'0 100%'},{translate:'0 0'}],{duration:460,easing:'cubic-bezier(.22,.8,.24,1)'})}
 // a theory box headed "Sonó" or "Respondiste", with the notes that differ painted on its staff
 function marked(to,head,html,mine,other,key,btn){const d=el('div','',to);d.innerHTML=html;d.className='hearbox';d.onclick=()=>btn.click();d.firstChild.insertAdjacentHTML('afterbegin','<small class="who">'+head+' · toca para oír</small>');
@@ -402,16 +405,19 @@ if(al){col=st-acc<6?col+1:0;acc=st;s+='<text x="'+(97-col*15)+'" y="'+(y(st)+5)+
 return s+'</svg>'}
 const MODE={'Mayor':['Jónico',0],'Dórica':['',1],'Frigia':['',2],'Lidia':['',3],'Mixolidia':['',4],'Menor natural':['Eólico',5],'Locria':['',6]};
 const NN='Do Re Mi Fa Sol La Si'.split(' ');
-const lab=(key,n)=>key==='sc'&&MODE[n]?n+(MODE[n][0]?' · '+MODE[n][0]:'')+' (modo de '+NN[MODE[n][1]]+')':n;
+const noteName=i=>({s:{3:'Re♯',8:'Sol♯'},f:{1:'Re♭',6:'Sol♭',10:'Si♭'}}[S.acc]||{})[i]||N[i];
+const lab=(key,n)=>key==='ap'&&N.includes(n)?noteName(N.indexOf(n)):key==='sc'&&MODE[n]?n+(MODE[n][0]?' · '+MODE[n][0]:'')+' (modo de '+NN[MODE[n][1]]+')':n;
 const names=notes=>'<p>Notas: '+notes.map(([st,al])=>NN[st%7]+['♭♭','♭','','♯','𝄪'][al+2]).join(' – ')+'</p>';
 // move a spelling built on Do to the real root, with as few accidentals as possible
 const NS=[0,2,4,5,7,9,11],midiOf=(st,al)=>12*Math.floor(st/7)+NS[((st%7)+7)%7]+al;
-function at(notes,root){if(root===undefined)return notes;const pc=root%12;let best;
+// anchor: which note follows the preference (null: the root itself); the rest follow from the interval
+function at(notes,root,anchor=null){if(root===undefined)return notes;const pc=root%12;let best;
 for(let step=0;step<7;step++)for(const a of[0,-1,1]){if((NS[step]+a+12)%12!==pc)continue;
-const out=notes.map(([st,al])=>[st+step,midiOf(st,al)+NS[step]+a-midiOf(st+step,0)]),x=out.map(o=>Math.abs(o[1])),score=Math.max(...x)*100+x.reduce((p,v)=>p+v,0)+Math.abs(a)/2;if(!best||score<best.score)best={out,score}}
+const out=notes.map(([st,al])=>[st+step,midiOf(st,al)+NS[step]+a-midiOf(st+step,0)]),x=out.map(o=>Math.abs(o[1]));if(S.acc){const want=S.acc==='s'?1:-1,q_=anchor===null?((pc+12)%12):(midiOf(...notes[anchor])+pc)%12,al=anchor===null?a:out[anchor][1];if(al!==(NS.includes(q_)?0:want))continue}const score=Math.max(...x)*100+x.reduce((p,v)=>p+v,0)+Math.abs(a)/2;if(!best||score<best.score)best={out,score}}
+if(!best){const k=S.acc;S.acc='';const r=at(notes,root);S.acc=k;return r}
 const down=7*Math.floor(Math.min(...best.out.map(o=>o[0]))/7);return best.out.map(([st,al])=>[st-down,al])}
 function theory(key,n,root,mode,inv){const real=root!==undefined;const head='<div class="th"><b>'+lab(key,n)+'</b>';
-if(key==='int'){const k=SETS.int.findIndex(x=>x[0]===n),v=SETS.int[k][1][0],st=[0,1,1,2,2,3,3,4,5,5,6,6,7][v],c=at([[0,0],[st,v-[0,2,4,5,7,9,11,12][st]]],root),t=v>>1,h=v%2;
+if(key==='int'){const k=SETS.int.findIndex(x=>x[0]===n),v=SETS.int[k][1][0],st=[0,1,1,2,2,3,3,4,5,5,6,6,7][v],c=at([[0,0],[st,v-[0,2,4,5,7,9,11,12][st]]],root,q&&q.lib&&mode===1?1:null),t=v>>1,h=v%2;
 return head+'<p>Distancia: '+([t?t+(t>1?' tonos':' tono'):'',h?'1 semitono':''].filter(Boolean).join(' + ')||'0 tonos (la misma nota)')+'</p>'+names(mode===1?[...c].reverse():c)+(v?staff(c):line(c))+'</div>'}
 if(key==='sc'){const v=SETS.sc.find(x=>x[0]===n)[1],c=at(spellScale(n,v),root),M=MODE[n];let h=head+'<p>Semitonos entre notas: '+[...v,12].slice(1).map((x,i)=>x-v[i]).join(' ')+'</p>'+(M&&!real?'<p>En Do:</p>':'')+names(c)+line(c);
 if(real){}else if(M&&M[1]){const w=[0,1,2,3,4,5,6,7].map(i=>[M[1]+i,0]);h+='<p>En '+NN[M[1]]+' (su nota tradicional, solo teclas blancas):</p>'+names(w)+line(w)}
@@ -430,11 +436,11 @@ const SONGS={1:['2menor','Tiburón','En las dos notas que se alternan al princip
 3:['3menor','Greensleeves','Entre la primera y la segunda nota.',[[5],[7],[8],[9]]],
 4:['3mayor','Oh When the Saints','Entre «Oh» y «when».',[[-1,'♭','Oh'],[1,'','when'],[2,'♭','the'],[3,'','saints']]],
 5:['4justa','Harry Potter','Entre las dos primeras notas: Si y Mi.',[[-1],[2]]],
-6:['tritono','Regreso al futuro','Entre la segunda y la tercera nota del extracto: Do♯ y Fa𝄪.',[[0,'♯'],[3,'𝄪']]],
+6:['tritono','Regreso al futuro','Entre la segunda y la tercera nota del extracto: Re♭ y Sol.',[[1,'♭'],[4]]],
 7:['5justa','Star Wars','En el primer gran salto del tema principal.',[[6,'♭'],[10]]],
 8:['6menor','Vals de Chopin (do♯ menor)','Entre las dos primeras notas.',[[4,'♯'],[9],[8,'♯'],[7,'♯']]],
 9:['6mayor','Nocturno de Chopin','Entre las dos primeras notas.',[[6,'♭'],[11],[10],[11]]],
-10:['7menor','The Winner Takes It All','En el estribillo, entre «wi-» y «-nner».',[[4,'♯','wi'],[10,'♯','nner']]],
+10:['7menor','The Winner Takes It All','En el estribillo, entre «wi-» y «-nner».',[[0,'♯','wi'],[6,'','nner']]],
 11:['7mayor','Superman','En la segunda parte del tema principal: el salto del Do al Si largo.',[[0],[6]]],
 12:['8justa','Somewhere Over the Rainbow','Entre «Some» y «where».',[[5,'♭','Some'],[12,'♭','where']]]};
 const clips={},player=new Audio();
@@ -481,13 +487,14 @@ addEventListener('scroll',()=>{if(view!=='learn'||libBox.hidden)return;
 const ref=[$('dir'),$('ctx')].map(x=>x.nextElementSibling).find(x=>x&&x.offsetHeight)||$('nav'),past=ref.getBoundingClientRect().bottom<document.querySelector('header').getBoundingClientRect().bottom;
 if(past===libPast)return;libPast=past;if(past&&libSmall&&!S.libHint){S.libHint=1;save();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)libBox.animate([0,-18,0,-8,0].map(y=>({transform:'translateY('+y+'px)'})),{duration:700,easing:'ease-out'})}},{passive:true});
 const LIB_N=['Do','Do♯ / Re♭','Re','Re♯ / Mi♭','Mi','Fa','Fa♯ / Sol♭','Sol','Sol♯ / La♭','La','La♯ / Si♭','Si'];
+const libName=pc=>{const p=LIB_N[pc].split(' / ');return p[1]&&S.acc?p[S.acc==='s'?0:1]:LIB_N[pc]};
 function libRoot(key,j){if(!q.lib)return;const r=q.root-(key==='int'&&q.mode===1?SETS.int[j][1][0]:0);return r===60?undefined:r}
 const libBox=document.createElement('div');libBox.id='lib';libBox.hidden=true;document.body.appendChild(libBox);
 function libControls(key){libBox.textContent='';libBox.hidden=false;
 const label=key==='int'?['Desde la nota','Nota de arriba','Nota de abajo'][q.mode]:key==='sc'?'Empieza en':key==='ctx'?'Tónica':'Fundamental';
 const set=pc=>{libPc=(pc+12)%12;study()},head=el('div','',libBox);head.className='lib-head';
 el('button','‹',head,()=>set(libPc-1)).setAttribute('aria-label','Nota anterior');
-const mid=el('p','',head),name=(el('small',label,mid),el('b',LIB_N[libPc],mid));
+const mid=el('p','',head),name=(el('small',label,mid),el('b',libName(libPc),mid));
 el('button','›',head,()=>set(libPc+1)).setAttribute('aria-label','Nota siguiente');
 const rn=el('button','🎲',head,()=>set(libPc+1+Math.floor(Math.random()*11)));rn.className='rnd';rn.setAttribute('aria-label','Nota al azar');rn.title='Nota al azar';
 const extra=el('div','',libBox);extra.className='extra';extra.hidden=libSmall;
@@ -499,11 +506,14 @@ mid.onclick=()=>{if(libSmall)fold.click()};
 const paintFold=()=>{const t=mid.querySelector('small');t.textContent=libSmall?summary():label;mid.setAttribute('role',libSmall?'button':'group');mid.tabIndex=libSmall?0:-1;fold.textContent=libSmall?'▴':'▾';fold.setAttribute('aria-label',libSmall?'Desplegar el selector':'Plegar el selector');fold.setAttribute('aria-expanded',!libSmall)};paintFold();
 const sel=key==='int'?$('dir'):key==='ch'||key==='ctx'?$('ctx'):null;
 if(sel){const seg=el('div','',extra);seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',key==='int'?'Cómo suena el intervalo':'Tipo de acordes');[...sel.options].forEach(o=>el('button',(key==='int'?['↗','↘','♫']:['♪','🎼'])[+o.value]+' '+o.text,seg,()=>{sel.value=o.value;sel.setAttribute('data-v',o.value);study()}).setAttribute('aria-pressed',o.value===sel.value))}
+const acc=el('div','',extra);acc.className='seg';acc.setAttribute('role','group');acc.setAttribute('aria-label','Cómo nombrar las teclas negras');
+[['Auto',''],['♯ Sostenidos','s'],['♭ Bemoles','f']].forEach(([t,v])=>el('button',t,acc,()=>{S.acc=v;save();study()}).setAttribute('aria-pressed',(S.acc||'')===v));
 const sl=el('input','',extra);sl.type='range';sl.min=0;sl.max=11;sl.value=libPc;sl.setAttribute('aria-label',label);
-sl.oninput=()=>{name.textContent=LIB_N[+sl.value]};sl.onchange=()=>set(+sl.value);
+sl.oninput=()=>{name.textContent=libName(+sl.value)};sl.onchange=()=>set(+sl.value);
 if(key==='ch'||key==='ctx'){const seg=el('div','',extra);seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Forma de tocarlo');[['En bloque',false],['Arpegiado',true]].forEach(([t,v])=>el('button',t,seg,()=>{libArp=v;study()}).setAttribute('aria-pressed',libArp===v))}}
 // each chord card keeps its own playing style and inversion
 const libSet={},libOpt=(key,j)=>libSet[key+j]=libSet[key+j]||{inv:0};
+document.addEventListener('click',e=>{if(libBox.hidden||libSmall||libBox.contains(e.target)||e.target.closest('#pop,[class*=tip],[class*=hint]'))return;const f=libBox.querySelector('.fold-b');if(f)f.click()},true);
 function cardOpts(row,key,j){if(key!=='ch')return;const o=libOpt(key,j),box=el('div','',row);box.className='opts';
 const group=(label,list,field)=>{const g=el('div','',box);g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label',label);list.forEach(([t,v])=>el('button',t,g,()=>{o[field]=v;study()}).setAttribute('aria-pressed',o[field]===v))};
 group('Inversión',SETS.ch[j][1].map((x,k)=>[k?k+'ª inv.':'Fund.',k]),'inv');
@@ -689,7 +699,7 @@ function slide(){if(view===lastView)return;const back=depth(view)<depth(lastView
 .forEach(c=>c.animate([{opacity:0,translate:(back?-40:40)+'px 0'},{opacity:1,translate:'0 0'}],{duration:240,easing:'ease-out'}))}
 // the streak needs a whole lesson. Days already earned with the old rule (before today) are kept.
 if(!S.oldDays){S.oldDays=[...new Set(S.ap.map(r=>r.d))].filter(d=>d<today());if(S.flamed===today()&&!((S.days||{})[today()]||(S.lesd||{})[today()]))delete S.flamed;save()}
-function show(){queueMicrotask(sheet);queueMicrotask(slide);planTip();libPast=false;libBox.hidden=true;$('grid').style.paddingBottom='';player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;const from=inLes;if(inLes&&inLes!==here){drop(inLes);save()}inLes=here;const screen=[view,view==='les'?cur.id:view==='path'?trk==='abs':tab].join();if(screen!==lastScreen){lastScreen=screen;top_()}$('dir').replaceChildren(...DIRS);closePop();fix();clearTimeout(timer);note=null;q=null;$('bar').hidden=true;live.forEach(o=>{try{o.stop()}catch(e){}});
+function show(){wheel.forEach((b,i)=>b.textContent=noteName(i));queueMicrotask(sheet);queueMicrotask(slide);planTip();libPast=false;libBox.hidden=true;$('grid').style.paddingBottom='';player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;const from=inLes;if(inLes&&inLes!==here){drop(inLes);save()}inLes=here;const screen=[view,view==='les'?cur.id:view==='path'?trk==='abs':tab].join();if(screen!==lastScreen){lastScreen=screen;top_()}$('dir').replaceChildren(...DIRS);closePop();fix();clearTimeout(timer);note=null;q=null;$('bar').hidden=true;live.forEach(o=>{try{o.stop()}catch(e){}});
 prac=view==='free';learn=view==='learn';const isHome=view==='home',les=view==='les',lesson=view==='day'||prac||learn,d=done();
 if(les&&cur.key==='ctx')$('ctx').value='1';
 $('title').textContent=les?cur.name:view==='path'?(trk==='abs'?'Oído absoluto':'Oído relativo'):TITLE[view];
