@@ -312,13 +312,17 @@ const length=(k,i)=>k==='sc'?(2*SETS[k][i][1].length+1)*.42+.8:k==='ctx'?5.6:k==
 function compareButton(fn){const b=el('button','🔁 Comparar: lo que era y lo que elegiste',$('th'),fn);b.className='act compare';$('th').prepend(b)}
 // the chosen chord in the root and inversion that sound closest to what was played
 const isChord=k=>k==='ch'||k==='inv';
-function closest(played,shapes){const gap=(a,b)=>a.reduce((s,x)=>s+Math.min(...b.map(y=>Math.abs(x-y))),0);let best;
-shapes.forEach((v,k)=>{for(let off=-17;off<=17;off++){const notes=v.map(x=>played.root+off+x),common=notes.filter(n=>played.notes.includes(n)).length,
+function closest(played,shapes,sameRoot){const gap=(a,b)=>a.reduce((s,x)=>s+Math.min(...b.map(y=>Math.abs(x-y))),0);let best;
+shapes.forEach((v,k)=>{for(let off=-17;off<=17;off++){if(sameRoot&&off%12)continue;const notes=v.map(x=>played.root+off+x),common=notes.filter(n=>played.notes.includes(n)).length,
 score=100*common-gap(notes,played.notes)-gap(played.notes,notes)+(notes[0]===played.notes[0]?.5:0)+((off%12+12)%12===0?.25:0)-Math.abs(off)/1000;
 if(!best||score>best.score)best={score,notes,inv:k,pc:(off%12+12)%12}}});return best}
+// sus2/sus4, 6/m7...: chords made of another chord's notes from a different root. Moving their root
+// would turn one into the other, so they keep the root that was played
+function ambiguous(v){const set=(c,t)=>[...new Set(c.map(x=>(x+t)%12))].sort((a,b)=>a-b).join(),own=set(v,0);
+return SETS.ch.some(o=>set(o[1],0)!==own&&[1,2,3,4,5,6,7,8,9,10,11].some(t=>set(o[1],t)===own))}
 function near(key,i){if(!q||!isChord(q.key)||!isChord(key)||i<0)return;const v=SETS[key][i][1],
-shapes=key==='inv'?[v]:v.map((x,k)=>[...v.slice(k),...v.slice(0,k).map(y=>y+12)]);
-return closest({root:q.root,notes:SETS[q.key][q.i][1].map(x=>q.root+x)},shapes)}
+shapes=key==='inv'||/^sus/i.test(SETS[key][i][0])?[v]:v.map((x,k)=>[...v.slice(k),...v.slice(0,k).map(y=>y+12)]);
+return closest({root:q.root,notes:SETS[q.key][q.i][1].map(x=>q.root+x)},shapes,ambiguous(v))}
 function nearBox(){const[k,i]=parse(q.pick),m=near(k,i);if(!m)return;// same real pitches as the correct answer: theory() takes the chord's root
 const name=SETS[k][i][0],root=q.root+m.pc;
 $('th').insertAdjacentHTML('beforeend','<p><b>Lo que elegiste, en su forma más parecida a lo que sonó:</b></p>'+theory(k,name,root,q.mode,k==='ch'?m.inv:0))}
