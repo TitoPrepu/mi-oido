@@ -183,7 +183,7 @@ header>span{display:flex;align-items:center;gap:6px}#help{flex:none;width:38px;h
 #res.x{border-color:var(--bad)}#res>b{display:block;font-size:1.15rem}#res p{margin:2px 0}
 #res .pair{display:flex;gap:8px;margin:8px 0}#res .hear{flex:1;padding:12px 6px;border:2px solid #3474e0;border-radius:14px;background:#2456b326}
 #res .more{display:block;margin:0 auto 8px;background:none;border:0;text-decoration:underline;font-size:.9rem;padding:6px}
-#res .go{position:sticky;bottom:0;box-shadow:0 0 0 8px var(--bg);display:block;width:100%;padding:14px;margin-top:6px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:800}
+#res .go{position:sticky;bottom:0;box-shadow:0 14px 0 var(--bg);display:block;width:100%;padding:14px;margin-top:18px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:6px 0}.chips small{width:86px;text-align:right}.chips span{padding:4px 10px;border-radius:99px;border:2px solid var(--line)}.chips .dif{background:#f2b705;border-color:#f2b705;color:#17222e;font-weight:800}
 #res{overscroll-behavior:contain;touch-action:none}#res.open{touch-action:pan-y}
 #resbg{position:fixed;inset:0;z-index:17;background:#0007;touch-action:none}
@@ -193,6 +193,10 @@ header>span{display:flex;align-items:center;gap:6px}#help{flex:none;width:38px;h
 #res .hear .pi{width:28px;height:28px}
 .who{display:block;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--acc)}
 body.sheeted #th,body.sheeted.has-go #msg{display:none}
+body.sheeted.has-go #nx{display:none!important}
+main:has(#stats:not([hidden])) #msg:empty{display:none}
+#upd{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;max-width:450px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--blue);color:#fff;font-weight:800;box-shadow:0 6px 20px #0007}
+#upd span{flex:1}#upd button{background:#fff;color:#17222e;border:0;border-radius:12px;padding:10px 16px;font-weight:800}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="120" height="120"><g fill="#fff"><ellipse cx="195" cy="350" rx="55" ry="40"/><path d="M228 130h22v220h-22z"/><path d="M250 130l110 45v75l-110-55z"/></g></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><button id="help" aria-label="Ver la explicación de esta pantalla" hidden>?</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
 <p id="info"></p><div id="home"></div><div id="pick" hidden></div><div id="foot"><button id="bk" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H3V3z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>Guardar progreso</button><button id="sh" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button></div><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
@@ -369,7 +373,7 @@ save();renderQ();feedback(ok,$('grid'));
 if(view==='day'){$('msg').textContent+=' Llevas '+count(tab)+' de 5.';if(solved(tab))dayNext()}
 if(view==='les'){const R=S.run[cur.id]||{n:0};if(R.n>=LEN||lost(R))$('nx').textContent='Ver resultado';}
 lock();stats()}
-function dayNext(){if(complete()){S.days={...S.days,[today()]:1};save()}const n=ORD.find(k=>!ended(k));$('nx').hidden=false;$('nx').textContent=n?'Siguiente: '+TABS[n]:'Terminar lección diaria'}
+function dayNext(){if(complete()){S.days={...S.days,[today()]:1};save()}const n=ORD.find(k=>!ended(k));$('nx').hidden=false;$('nx').textContent=n?'Siguiente: '+TABS[n]:'Terminar reto diario'}
 $('play').onclick=()=>play(q.i);
 $('nx').onclick=()=>{if(view==='day'&&(tab==='ap'||solved(tab))){const n=ORD.find(k=>!ended(k));if(n){tab=n;show();if(q&&!q.done)play(q.i)}else history.back();return}
 if(view==='les'){const R=S.run[cur.id];if(R&&(R.n>=LEN||lost(R)))return finish()}nextQ();play(q.i);top_()};
@@ -582,7 +586,7 @@ if(pass)for(let k=0;k<40;k++){const c=el('i','',f);c.className='conf';c.style.cs
 if((pass||closed(cur.id))&&n&&n!==cur){el('button','Siguiente ejercicio: '+n.name+(n.t==='abs'?'':' · '+PATH[n.t]),f,()=>go('les',n.id,true)).id='next';el('button','Repetir',f,()=>{show();top_()}).className='act'}
 else el('button','Repetir ejercicio',f,()=>{show();top_()}).className='card'}
 let cur,trk='abs',rel='int';
-const TITLE={home:'Afina',pick:'Entrenamiento guiado',path:'Camino',les:'Lección',day:'Lección diaria',free:'Práctica libre',learn:'Biblioteca de sonidos',stats:'Estadísticas',today:'Reto de hoy',backup:'Copia de seguridad'};
+const TITLE={home:'Afina',pick:'Entrenamiento guiado',path:'Camino',les:'Lección',day:'Reto diario',free:'Práctica libre',learn:'Biblioteca de sonidos',stats:'Estadísticas',today:'Reto de hoy',backup:'Copia de seguridad'};
 function go(v,arg,replace){if((v==='les'||v==='learn')&&dayOpen())return locked(BUSY+'.');view=v;if(v==='path'){trk=arg;if(arg!=='abs')rel=arg}if(v==='les'){cur=LES[arg];tab=cur.t==='abs'?'ap':cur.t}else tab=v==='learn'?'int':v==='day'?ORD.find(k=>!ended(k))||'ap':'ap';
 try{const d=(history.state&&history.state.d)||0;history[replace?'replaceState':'pushState']({v,arg,d:replace?d||1:d+1},'')}catch(e){}show()}
 const open_=v=>go(v);$('gen').onclick=()=>go('stats');
@@ -596,7 +600,7 @@ function backupDue(){if(!S.since){S.since=today();save()}return(S.ap.length||Obj
 const dayOver=()=>!!(S.days||{})[today()]||complete();
 const dayOpen=()=>S.dayOn===today()&&!dayOver(),BUSY='Termina antes el reto de hoy';
 function locked(text){const b=pop();el('h3','🔒 Reto diario en curso',b);el('p',text,b);el('button','Entendido',b,closePop).className='card'}
-const shut=(b,name)=>{b.classList.add('shut');b.setAttribute('aria-disabled','true');b.onclick=()=>locked('Para acceder a '+name+' termina el reto diario primero.')};
+const shut=(b,name)=>{b.classList.add('shut');b.setAttribute('aria-disabled','true');b.onclick=()=>locked('Para acceder a '+name+' terminal reto diario primero.')};
 function pickView(){const h=$('pick');h.textContent='';el('h2','¿Qué quieres practicar?',h);
 card(h,'Oído absoluto',brief('abs'),()=>go('path','abs'));h.lastChild.classList.add('abs-c');deco(h.lastChild,'🎯',flat('abs').filter(L=>closed(L.id)).length,flat('abs').length);
 card(h,'Oído relativo',REL.filter(L=>closed(L.id)).length+'/'+REL.length+' completados · '+(nextRec('int')?'sigue: '+nextRec('int').name:'¡Camino completado!'),()=>go('path',rel));h.lastChild.classList.add('rel-c');deco(h.lastChild,'🔗',REL.filter(L=>closed(L.id)).length,REL.length)}
@@ -618,8 +622,8 @@ d.querySelector('.v').animate([{strokeDasharray:'0 100'},{strokeDasharray:pct+' 
 if(pass)for(let i=0;i<40;i++){const c=el('i','',document.body);c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=['#3474e0','#f2b705','#e4572e','#8b4fc9','#1f9d6b'][i%5];
 c.animate([{transform:'translateY(0) rotate(0)'},{transform:'translate('+(Math.random()*80-40)+'px,105vh) rotate('+(Math.random()*720)+'deg)'}],{duration:1500+Math.random()*1200,delay:Math.random()*300,easing:'ease-in',fill:'both'}).onfinish=()=>c.remove()}}
 function home(){const h=$('home');h.textContent='';
-if(backupDue()){const w=el('div','',h);w.className='box warn';el('p','💾 Hace tiempo que no guardas una copia de tu progreso.',w);el('button','Hacer copia',w,()=>open_('backup')).className='act';el('button','Más tarde',w,()=>{S.backup=today();save();home()}).className='act'}const over=dayOver();homeTop(h);card(h,'Entrenamiento guiado','Ejercicios paso a paso',()=>go('pick'));h.lastChild.classList.add('guide');h.lastChild.insertAdjacentHTML('afterbegin','<span class="ico" aria-hidden="true">🎧</span>');if(dayOpen())shut(h.lastChild,'Entrenamiento guiado');card(h,'Lección diaria'+(over?' ✓':''),over?'¡Vuelve mañana! Toca para ver tus resultados de hoy.':'Nota en frío y 5 de cada especialidad',()=>go(over?'today':'day'));if(over)h.lastChild.classList.add('over');h.lastChild.classList.add('daily');if(dayOpen())h.lastChild.innerHTML=h.lastChild.innerHTML.replace('Lección diaria','Continuar reto');h.lastChild.insertAdjacentHTML('beforeend','<div class="steps">'+steps()+'</div>');
-[['free','Práctica libre'],['learn','Biblioteca de sonidos']].forEach(([v,n])=>{const b=el('button',n,h,()=>go(v));b.className='act';if(v==='free'&&!over){b.disabled=true;b.textContent='🔒 Práctica libre: completa antes la lección diaria'}if(dayOpen()&&(v==='learn'||v==='free')){b.disabled=false;b.textContent=v==='learn'?'Biblioteca':'Práctica libre';shut(b,v==='learn'?'la Biblioteca':'la Práctica libre')}});el('button','¿Cómo funciona?',h,()=>tutorial()).className='act';const mini=el('div','',h);mini.className='mini';[...h.children].filter(c=>/Biblioteca|Cómo funciona/.test(c.textContent)&&c.tagName==='BUTTON').forEach(c=>mini.append(c))}
+if(backupDue()){const w=el('div','',h);w.className='box warn';el('p','💾 Hace tiempo que no guardas una copia de tu progreso.',w);el('button','Hacer copia',w,()=>open_('backup')).className='act';el('button','Más tarde',w,()=>{S.backup=today();save();home()}).className='act'}const over=dayOver();homeTop(h);card(h,'Entrenamiento guiado','Ejercicios paso a paso',()=>go('pick'));h.lastChild.classList.add('guide');h.lastChild.insertAdjacentHTML('afterbegin','<span class="ico" aria-hidden="true">🎧</span>');if(dayOpen())shut(h.lastChild,'Entrenamiento guiado');card(h,'Reto diario'+(over?' ✓':''),over?'¡Vuelve mañana! Toca para ver tus resultados de hoy.':'Nota en frío y 5 de cada especialidad',()=>go(over?'today':'day'));if(over)h.lastChild.classList.add('over');h.lastChild.classList.add('daily');if(dayOpen())h.lastChild.innerHTML=h.lastChild.innerHTML.replace('Reto diario','Continuar reto');h.lastChild.insertAdjacentHTML('beforeend','<div class="steps">'+steps()+'</div>');
+[['free','Práctica libre'],['learn','Biblioteca de sonidos']].forEach(([v,n])=>{const b=el('button',n,h,()=>go(v));b.className='act';if(v==='free'&&!over){b.disabled=true;b.textContent='🔒 Práctica libre: completa antes el reto diario'}if(dayOpen()&&(v==='learn'||v==='free')){b.disabled=false;b.textContent=v==='learn'?'Biblioteca':'Práctica libre';shut(b,v==='learn'?'la Biblioteca':'la Práctica libre')}});el('button','¿Cómo funciona?',h,()=>tutorial()).className='act';const mini=el('div','',h);mini.className='mini';[...h.children].filter(c=>/Biblioteca|Cómo funciona/.test(c.textContent)&&c.tagName==='BUTTON').forEach(c=>mini.append(c))}
 const available=L=>closed(L.id)||L===nextRec(L.t);
 function closePop(){const o=$('pop');if(o)o.remove()}
 function pop(){closePop();const o=el('div','',document.body);o.id='pop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');let out=false;o.onpointerdown=e=>out=e.target===o;o.onclick=e=>{if(out&&e.target===o)closePop()};return el('div','',o)}
@@ -707,7 +711,7 @@ $('back').hidden=isHome;$('back').textContent=les?'‹ Salir':view==='path'?'‹
 $('home').hidden=$('info').hidden=!isHome;$('path').hidden=view!=='path';$('tools').hidden=!les;$('nav').hidden=!lesson;
 ['msg','th','fin','grid'].forEach(i=>$(i).textContent='');
 if(view==='day'&&!opened(tab))tab=ORD.find(k=>!ended(k))||'ap';lock();
-if(view==='day'&&!ORD.some(k=>k==='ap'?notePool().length>1||done():pool(k).length)){['ap','ex','nav'].forEach(i=>$(i).hidden=true);$('msg').textContent='Supera algún ejercicio (10 preguntas y un 80 % de aciertos) para desbloquear la lección diaria.';return}
+if(view==='day'&&!ORD.some(k=>k==='ap'?notePool().length>1||done():pool(k).length)){['ap','ex','nav'].forEach(i=>$(i).hidden=true);$('msg').textContent='Supera algún ejercicio (10 preguntas y un 80 % de aciertos) para desbloquear el reto diario.';return}
 const wheelOn=lesson&&tab==='ap',used=view==='day'&&tab!=='ap'&&solved(tab);
 $('ap').hidden=!wheelOn;$('ex').hidden=!(les||(lesson&&tab!=='ap'));$('ctx').hidden=!learn||tab!=='ch';$('dir').hidden=!learn||tab!=='int';$('play').hidden=learn||used;$('nx').hidden=true;
 $('rem').hidden=view!=='stats'||!(window.Capacitor&&window.Capacitor.Plugins.LocalNotifications);
@@ -745,7 +749,7 @@ Object.keys(TYPE).map(t=>{const l=by(t),g=sum(l.map(x=>x.ok));return l.length?'<
 (all.length?'<details class="box"><summary>Ver detalle</summary>'+Object.keys(TYPE).map(t=>by(t).length?'<h3>'+TYPE[t]+'</h3>'+elements(by(t)).map(x=>rate(x.n,x.r,t)).join(''):'').join('')+'</details>':'')}
 function weight(k){const r=history_(k),miss=r.length?1-sum(r)/r.length:.3,d=(S.seen||{})[k],days=d?(new Date(today())-new Date(d))/864e5:14;return 1+4*miss+2*Math.min(days/14,1)}
 function pickW(list,key){const w=list.map(x=>weight(key(x)));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(r-=w[i])>0)i++;return list[i]}
-function summary(free){const X=free?S.exx:S.ex;return'<div class="box"><b>'+(free?'Práctica libre':'Lección diaria')+': aciertos</b>'+Object.keys(TYPE).map(t=>rate(TYPE[t],t==='abs'?(free?S.apx:S.ap).map(r=>r.ok):Object.entries(X).filter(([k])=>KEYS[t].includes((split(k)||[])[1])).flatMap(e=>e[1]),t)).join('')+'</div>'}
+function summary(free){const X=free?S.exx:S.ex;return'<div class="box"><b>'+(free?'Práctica libre':'Reto diario')+': aciertos</b>'+Object.keys(TYPE).map(t=>rate(TYPE[t],t==='abs'?(free?S.apx:S.ap).map(r=>r.ok):Object.entries(X).filter(([k])=>KEYS[t].includes((split(k)||[])[1])).flatMap(e=>e[1]),t)).join('')+'</div>'}
 function stats(){const s=$('stats');s.hidden=!['day','free','stats','today'].includes(view);if(s.hidden)return;
 if(view==='today'){s.innerHTML=todayStats();return}
 if(view!=='stats'){s.innerHTML=summary(view==='free');return}
@@ -794,10 +798,10 @@ const TUT=[
 ['🎯','Qué se entrena en cada uno','Con el oído absoluto identificas notas sin ninguna referencia. Con el relativo reconoces intervalos, acordes y escalas.'],
 ['🗺️','Ejercicios paso a paso','Escucha los sonidos, pulsa Empezar y responde 10 preguntas. Con 8 aciertos superas el ejercicio.'],
 ['★','Ejercicios dominados','Si un ejercicio te resulta demasiado básico, márcalo como dominado: indicas que ya tienes ese conocimiento, sin necesidad de completarlo. Puedes desmarcarlo cuando quieras, o completarlo aunque siga marcado.'],
-['👆','Cómo marcarlas','Toca un ejercicio del camino para ver en qué consiste. Con la estrella de la esquina indicas «Ya lo domino» o lo desmarcas. Desde ahí también puedes empezarlo o saltar hasta él.'],
-['📅','La lección diaria es un reto','No es el ejercicio por el que vas en tu aprendizaje: es un reto que combina todo lo que has aprendido hasta ahora. Se va desbloqueando al superar ejercicios.'],
+['👆','Cómo marcarlos','Toca un ejercicio del camino para ver en qué consiste. Con la estrella de la esquina indicas «Ya lo domino» o lo desmarcas. Desde ahí también puedes empezarlo o saltar hasta él.'],
+['📅','El reto diario','No es el ejercicio por el que vas en tu aprendizaje: es un desafío que combina todo lo que has aprendido hasta ahora. Se va desbloqueando al superar ejercicios.'],
 ['🔥','Tu racha','Se enciende al hacer el reto diario o superar un ejercicio. Repetir uno ya completado no cuenta. Haz la nota del día antes de practicar, en frío.'],
-['🎧','Y además','Práctica libre (se abre al completar la lección diaria), Biblioteca para escuchar sonidos, Estadísticas para ver tu progreso y Guardar progreso para hacer una copia de seguridad.']];
+['🎧','Y además','Práctica libre (se abre al completar el reto diario), Biblioteca para escuchar sonidos, Estadísticas para ver tu progreso y Guardar progreso para hacer una copia de seguridad.']];
 function tutorial(i=0){const b=pop(),o=b.parentNode,[ico,title,text]=TUT[i],last=i===TUT.length-1;o.onclick=null;b.className='tut';o.setAttribute('aria-label',title);
 const end=()=>{S.tut=true;save();closePop()};
 el('div',ico,b).className='ico';el('h3',title,b);el('p',text,b);
@@ -816,5 +820,17 @@ addEventListener('touchstart',()=>{},{passive:true});
 if(history.state&&history.state.d)history.go(-history.state.d);
 show();
 if(!S.tut)tutorial();
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</script><script>
+// a newer version on the server? compare its code with the code that is running
+(()=>{if(!location.protocol.startsWith('http'))return;const page=location.href.split('#')[0],code=d=>[...d.querySelectorAll('script,style')].slice(0,2).map(x=>x.textContent).join('');
+const mine=code(document);let next=null;
+function place(){const b=document.getElementById('upd');if(b)b.hidden=document.getElementById('back').hidden===false}
+async function check(){if(next)return;try{const r=await fetch(page,{cache:'no-store'});if(!r.ok)return;const text=await r.text(),theirs=code(new DOMParser().parseFromString(text,'text/html'));
+if(!theirs||theirs===mine)return;next=text;const b=document.createElement('div');b.id='upd';b.setAttribute('role','status');b.innerHTML='<span>Hay una versión nueva</span><button>Actualizar</button>';document.body.appendChild(b);place();
+b.querySelector('button').onclick=async()=>{try{for(const k of await caches.keys()){const c=await caches.open(k);for(const u of[page,'./','index.html'])await c.put(u,new Response(next,{headers:{'Content-Type':'text/html; charset=utf-8'}}))}}catch(e){}location.reload()}}catch(e){}}
+// only offered on the home screen, so a reload never cuts an exercise short
+new MutationObserver(place).observe(document.getElementById('back'),{attributes:true,attributeFilter:['hidden']});
+check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
 </body></html>
