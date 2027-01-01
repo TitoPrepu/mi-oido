@@ -227,6 +227,15 @@ button:disabled{opacity:.45}button:focus-visible,select:focus-visible,summary:fo
 #splash{background:#071333}
 #pop[aria-label="Bienvenido a Afina"] .tut>.ico{font-size:0;height:72px;border-radius:18px;width:72px;margin:4px auto;background:#071333 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22120%2070%20272%20376%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M196%20110V250a60%2060%200%200%200%20120%200V110%22/%3E%3Cpath%20d%3D%22M256%20310V394%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22398%22%20r%3D%2230%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") center/52px 52px no-repeat}
 @media (prefers-reduced-motion:reduce){#splash{animation-duration:.6s;animation-timing-function:step-end}button{transition:none!important}}
+#lib,.lib-head{touch-action:none}.lib-head p{cursor:ew-resize;user-select:none}
+.lib-head p.pick{cursor:pointer}.lib-head p.pick b::after{content:' ▾';font-size:.7em;opacity:.7}
+.piano{position:relative;display:flex;gap:3px;height:170px;margin:12px 0;touch-action:manipulation}
+#pop .piano button{margin:0;padding:0;min-width:0;white-space:pre-line;font-size:.75rem;line-height:1.25;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border:1px solid #071333;border-radius:0 0 8px 8px}
+#pop .piano .wh{flex:1;height:100%;background:#fff;color:#071333;padding-bottom:10px}
+#pop .piano .bk{position:absolute;top:0;width:11%;height:60%;translate:-50% 0;z-index:1;background:#071333;color:#fff;padding-bottom:8px;border-color:#fff8}
+#pop .piano button[aria-pressed=true]{background:#35c5ce;color:#071333;font-weight:800}
+.tut>.ico:not(.i-fork){width:56px;height:56px;margin:6px auto;background:var(--acc);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.i-training{--m:var(--i-training)}.i-stats{--m:var(--i-stats)}.i-info{--m:var(--i-info)}.i-trophy{--m:var(--i-trophy)}.i-notes{--m:var(--i-notes)}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="120 70 272 376" width="87" height="120"><g fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"><path d="M196 110V250a60 60 0 0 0 120 0V110"/><path d="M256 310V394"/></g><circle cx="256" cy="398" r="30" fill="#fff"/></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><button id="help" aria-label="Ver la explicación de esta pantalla" hidden>?</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
 <p id="info"></p><div id="home"></div><div id="pick" hidden></div><div id="foot"><button id="bk" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H3V3z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>Guardar progreso</button><button id="sh" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button></div><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
@@ -332,7 +341,7 @@ const namesIn=html=>{const d=document.createElement('div');d.innerHTML=html;cons
 function chips(to,title,mine,other){if(!mine.length)return;const o=other.map(pcOf),row=el('div','',to);row.className='chips';el('small',title,row);mine.forEach(n=>el('span',n,row).className=o.length&&!o.includes(pcOf(n))?'dif':'')}
 function sheet(){const old=$('res'),ok=q&&q.done&&q.pick!==undefined&&q.key!=='ap'&&['les','day','free'].includes(view)&&!$('ex').hidden;
 if(ok&&old&&old.q===q)return;
-if(old)old.remove();const oldBg=$('resbg');if(oldBg)oldBg.remove();document.body.style.paddingBottom='';document.body.classList.remove('sheeted','has-go');document.documentElement.style.overflow='';
+if(old){old.remove();const t=$('tip');if(t)closeTip()}const oldBg=$('resbg');if(oldBg)oldBg.remove();document.body.style.paddingBottom='';document.body.classList.remove('sheeted','has-go');document.documentElement.style.overflow='';
 if(!ok)return;
 const good=q.good,name=lab(q.key,SETS[q.key][q.i][0]),bg=el('div','',document.body),r=el('div','',document.body);bg.id='resbg';bg.hidden=true;r.id='res';r.q=q;r.className=good?'y':'x';r.setAttribute('role','status');
 let picked;if(!good&&q.pick!==-1&&!right(q.pick)){const[k,i]=parse(q.pick);picked={k,i,n:SETS[k][i][0],m:near(k,i)}}
@@ -371,7 +380,8 @@ r.addEventListener('touchend',e=>{if(sy===null)return;const dy=e.changedTouches[
 ['touchmove','wheel'].forEach(t=>bg.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const nx=$('nx');if(!nx.hidden&&nx.offsetParent)el('button',nx.textContent,r,()=>nx.click()).className='go';
 document.body.style.paddingBottom=r.offsetHeight+'px';document.body.classList.add('sheeted');document.body.classList.toggle('has-go',!!r.querySelector('.go'));
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)r.animate([{translate:'0 100%'},{translate:'0 0'}],{duration:460,easing:'cubic-bezier(.22,.8,.24,1)'})}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)r.animate([{translate:'0 100%'},{translate:'0 0'}],{duration:460,easing:'cubic-bezier(.22,.8,.24,1)'});
+if(!(S.tips||{}).sheet)setTimeout(()=>{if(r.isConnected&&!$('pop')&&!r.classList.contains('open'))showTip(['sheet','#res','Desliza esta tarjeta hacia arriba para ver las notas y comparar lo que sonó con lo que elegiste.'])},900)}
 // a theory box headed "Sonó" or "Respondiste", with the notes that differ painted on its staff
 function marked(to,head,html,mine,other,key,btn){const d=el('div','',to);d.innerHTML=html;d.className='hearbox';d.onclick=()=>btn.click();d.firstChild.insertAdjacentHTML('afterbegin','<small class="who">'+head+' · toca para oír</small>');
 const svg=d.querySelector('svg');if(!svg)return;const o=other.map(pcOf),notes=[...svg.querySelectorAll('ellipse')];
@@ -497,7 +507,8 @@ const info=el('div','',c);info.className='songinfo';info.hidden=true;el('p',wher
 const up=el('button','▲',info,()=>info.hidden=true);up.className='fold';up.setAttribute('aria-label','Ocultar explicación');
 return c}
 function learnRows(key,set,only){$('grid').className='rows';$('grid').dataset.k=key;set.forEach(([n],j)=>{if(only&&!only.includes(j))return;const row=el('div','',$('grid'));row.className='row';
-listen(row,lab(key,n),key,j);const more=!only&&el('button','▾',row,()=>{const open=box.hidden||box.dataset.closing;box.getAnimations().forEach(a=>a.cancel());box.hidden=false;box.dataset.closing=open?'':'1';more.textContent=open?'▴':'▾';more.setAttribute('aria-expanded',!!open);
+listen(row,lab(key,n),key,j);const more=!only&&el('button','▾',row,()=>{const open=box.hidden||box.dataset.closing;
+if(open){const y=row.getBoundingClientRect().top;[...row.parentNode.querySelectorAll('.row')].forEach(o=>{const m=o!==row&&o.querySelector(':scope>button[aria-expanded="true"]');if(!m)return;const t=o.querySelector(':scope>.tbox');t.getAnimations().forEach(a=>a.cancel());t.hidden=true;t.dataset.closing='';m.textContent='▾';m.setAttribute('aria-expanded','false');o.querySelectorAll('.songinfo').forEach(x=>x.hidden=true)});scrollBy(0,row.getBoundingClientRect().top-y)}box.getAnimations().forEach(a=>a.cancel());box.hidden=false;box.dataset.closing=open?'':'1';more.textContent=open?'▴':'▾';more.setAttribute('aria-expanded',!!open);
 const f=[{height:0,opacity:0},{height:box.scrollHeight+'px',opacity:1}],a=box.animate(open?f:f.reverse(),{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:260,easing:'ease-out'});if(!open)a.onfinish=()=>{box.hidden=true;box.dataset.closing='';box.querySelectorAll('.songinfo').forEach(x=>x.hidden=true)}});
 if(more){more.setAttribute('aria-label','Ver teoría de '+n);more.setAttribute('aria-expanded','false')}const box=el('div','',row);box.hidden=!only;box.className='tbox';if(q.lib&&(key==='ch'||key==='ctx')){cardOpts(row,key,j);row.appendChild(box)}box.innerHTML=theory(key,n,libRoot(key,j),q.mode,q.lib&&key==='ch'?libOpt(key,j).inv:0);if(key==='int'&&(learn||q.mode===0))songBtn(box,set[j][1][0])})}
 const DEG={'Pentatónica mayor':'01245','Pentatónica menor':'02346','Cromática':'001123344556','Tonos enteros':'012345','Dis. tono-semitono':'01234556','Dis. semitono-tono':'01223456','Blues':'023346'};
@@ -540,26 +551,41 @@ const fold=el('button','',head,()=>{libSmall=!libSmall;paintFold();extra.getAnim
 const h=extra.scrollHeight,fr=[{height:0,opacity:0,transform:'translateY(10px)'},{height:h+'px',opacity:1,transform:'none'}],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const a=extra.animate(libSmall?fr.reverse():fr,{duration:calm?0:380,easing:'cubic-bezier(.25,.8,.3,1)'});a.onfinish=()=>{extra.hidden=libSmall;$('grid').style.paddingBottom=libBox.offsetHeight+24+'px'}});fold.className='fold-b';
 const summary=()=>key==='int'?['↗ Ascendente','↘ Descendente','♫ Armónico'][+$('dir').value]:key==='ch'||key==='ctx'?(key==='ctx'?'En contexto':'Aislados')+' · '+(libArp?'Arpegiado':'Bloque'):label;
-mid.onclick=()=>{if(libSmall)fold.click()};
-const paintFold=()=>{const t=mid.querySelector('small');t.textContent=libSmall?summary():label;mid.setAttribute('role',libSmall?'button':'group');mid.tabIndex=libSmall?0:-1;fold.textContent=libSmall?'▴':'▾';fold.setAttribute('aria-label',libSmall?'Desplegar el selector':'Plegar el selector');fold.setAttribute('aria-expanded',!libSmall)};paintFold();
+mid.onclick=()=>{if(libSmall)fold.click();else keyboard(label)};
+const paintFold=()=>{const t=mid.querySelector('small');t.textContent=libSmall?summary():label;mid.setAttribute('role','button');mid.tabIndex=0;mid.classList.toggle('pick',!libSmall);mid.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mid.onclick()}};fold.textContent=libSmall?'▴':'▾';fold.setAttribute('aria-label',libSmall?'Desplegar el selector':'Plegar el selector');fold.setAttribute('aria-expanded',!libSmall)};paintFold();
 const sel=key==='int'?$('dir'):key==='ch'||key==='ctx'?$('ctx'):null;
 if(sel){const seg=el('div','',extra);seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',key==='int'?'Cómo suena el intervalo':'Tipo de acordes');[...sel.options].forEach(o=>el('button',(key==='int'?['↗','↘','♫']:['♪','🎼'])[+o.value]+' '+o.text,seg,()=>{sel.value=o.value;sel.setAttribute('data-v',o.value);study()}).setAttribute('aria-pressed',o.value===sel.value))}
 const acc=el('div','',extra);acc.className='seg';acc.setAttribute('role','group');acc.setAttribute('aria-label','Cómo nombrar las teclas negras');
 [['Auto',''],['♯ Sostenidos','s'],['♭ Bemoles','f']].forEach(([t,v])=>el('button',t,acc,()=>{S.acc=v;save();study()}).setAttribute('aria-pressed',(S.acc||'')===v));
-const sl=el('input','',extra);sl.type='range';sl.min=0;sl.max=11;sl.value=libPc;sl.setAttribute('aria-label',label);
-sl.oninput=()=>{name.textContent=libName(+sl.value)};sl.onchange=()=>set(+sl.value);
 if(key==='ch'||key==='ctx'){const seg=el('div','',extra);seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','Forma de tocarlo');[['En bloque',false],['Arpegiado',true]].forEach(([t,v])=>el('button',t,seg,()=>{libArp=v;study()}).setAttribute('aria-pressed',libArp===v))}}
 // each chord card keeps its own playing style and inversion
 const libSet={},libOpt=(key,j)=>libSet[key+j]=libSet[key+j]||{inv:0};
 document.addEventListener('click',e=>{if(libBox.hidden||libSmall||libBox.contains(e.target)||e.target.closest('#pop,[class*=tip],[class*=hint]'))return;const f=libBox.querySelector('.fold-b');if(f)f.click()},true);
+// swipe down folds the bar (up unfolds it); sliding sideways over the note runs through the notes
+let drag=null,dragged=false;
+libBox.addEventListener('pointerdown',e=>{dragged=false;drag={x:e.clientX,y:e.clientY,mid:e.target.closest('.lib-head p'),axis:'',from:libPc,pc:libPc}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
+if(drag.axis==='x'&&drag.mid){dragged=true;drag.pc=((drag.from+Math.trunc(dx/24))%12+12)%12;drag.mid.querySelector('b').textContent=libName(drag.pc)}});
+addEventListener('pointerup',e=>{if(!drag)return;const d=drag,dy=e.clientY-d.y;drag=null;
+if(d.axis==='x'&&d.mid){if(d.pc!==libPc){libPc=d.pc;study()}}
+else if(d.axis==='y'&&(libSmall?dy<-30:dy>40)){dragged=true;const f=libBox.querySelector('.fold-b');if(f)f.click()}});
+addEventListener('pointercancel',()=>drag=null);
+// a swipe must not also count as a tap on whatever it started on
+libBox.addEventListener('click',e=>{if(dragged&&e.isTrusted){dragged=false;e.stopPropagation();e.preventDefault()}},true);
+// the twelve notes as a small keyboard
+function keyboard(title){const b=pop();el('h3',title,b);const k=el('div','',b);k.className='piano';let w=0;
+for(let pc=0;pc<12;pc++){const black=[1,3,6,8,10].includes(pc),x=el('button',libName(pc).replace(' / ','\n'),k,()=>{libPc=pc;closePop();study()});x.className=black?'bk':'wh';x.setAttribute('aria-pressed',pc===libPc);
+if(black)x.style.left=(w/7*100)+'%';else w++}
+el('button','Cerrar',b,closePop).className='act'}
 function cardOpts(row,key,j){if(key!=='ch')return;const o=libOpt(key,j),box=el('div','',row);box.className='opts';
 const group=(label,list,field)=>{const g=el('div','',box);g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label',label);list.forEach(([t,v])=>el('button',t,g,()=>{o[field]=v;study()}).setAttribute('aria-pressed',o[field]===v))};
 group('Inversión',SETS.ch[j][1].map((x,k)=>[k?k+'ª inv.':'Fund.',k]),'inv');
 const v=SETS.ch[j][1];if(v.every((x,k)=>x===k*12/v.length))el('p','Sus inversiones suenan como otro estado fundamental: cambia la nota grave, no el tipo de sonido.',box).className='sym'}
-function study(){const y0=window.scrollY,key=exKey(),set=SETS[key],open=$('grid').dataset.k===key?[...$('grid').querySelectorAll('.row')].map(r=>!!r.querySelector('[aria-expanded="true"]')):[];
+function study(){const y0=window.scrollY,key=exKey(),set=SETS[key],songs=$('grid').dataset.k===key?[...$('grid').querySelectorAll('.row')].map(r=>!!r.querySelector('.songinfo:not([hidden])')):[],open=$('grid').dataset.k===key?[...$('grid').querySelectorAll('.row')].map(r=>!!r.querySelector('[aria-expanded="true"]')):[];
 q={key,i:0,root:60+libPc,kind:0,mode:+$('dir').value,done:true,ref:true,lib:true};
 $('grid').textContent='';$('grid').className='';$('th').textContent='';libBox.hidden=true;
-if(tab!=='ap'){libControls(key);learnRows(key,set);[...$('grid').querySelectorAll('.row')].forEach((r,j)=>{if(!open[j])return;const more=r.children[1];r.querySelector(':scope>.tbox').hidden=false;more.textContent='▴';more.setAttribute('aria-expanded','true')})}
+if(tab!=='ap'){libControls(key);learnRows(key,set);[...$('grid').querySelectorAll('.row')].forEach((r,j)=>{if(!open[j])return;const more=r.children[1];r.querySelector(':scope>.tbox').hidden=false;more.textContent='▴';more.setAttribute('aria-expanded','true');const info=r.querySelector('.songinfo');if(info&&songs[j])info.hidden=false})}
 else set.forEach(([n],j)=>listen($('grid'),n,key,j));$('msg').textContent='Toca un nombre para oírlo.';$('grid').style.paddingBottom=libBox.hidden?'':libBox.offsetHeight+24+'px';window.scrollTo(0,y0)}
 // drop-down menus shown as segmented buttons
 function segmented(id,icons,label){const sel=$(id),seg=document.createElement('div');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label',label);sel.after(seg);
@@ -827,18 +853,15 @@ const next=list.find(x=>!(S.tips||{})[x[0]]);if(next){tipSeen=screen;showTip(nex
 $('help').onclick=()=>{const list=screenTips(),run=i=>{if(list[i])showTip(list[i],()=>run(i+1))};run(0)};
 // welcome tutorial: shown on first launch, can be replayed from home
 const TUT=[
-['👂','Bienvenido a Afina','Entrena tu oído reconociendo sonidos. Con unos minutos al día es suficiente. Sube el volumen o ponte auriculares.'],
-['🧭','Dos recorridos independientes','Oído absoluto y Oído relativo van por separado, cada uno con su propio progreso, dentro de Entrenamiento guiado. En ambos avanzas poco a poco, entrenando distintos aspectos de ese tipo de oído.'],
-['🎯','Qué se entrena en cada uno','Con el oído absoluto identificas notas sin ninguna referencia. Con el relativo reconoces intervalos, acordes y escalas.'],
-['🗺️','Ejercicios paso a paso','Escucha los sonidos, pulsa Empezar y responde 10 preguntas. Con 8 aciertos superas el ejercicio.'],
-['★','Ejercicios dominados','Si un ejercicio te resulta demasiado básico, márcalo como dominado: indicas que ya tienes ese conocimiento, sin necesidad de completarlo. Puedes desmarcarlo cuando quieras, o completarlo aunque siga marcado.'],
-['👆','Cómo marcarlos','Toca un ejercicio del camino para ver en qué consiste. Con la estrella de la esquina indicas «Ya lo domino» o lo desmarcas. Desde ahí también puedes empezarlo o saltar hasta él.'],
-['📅','El reto diario','No es el ejercicio por el que vas en tu aprendizaje: es un desafío que combina todo lo que has aprendido hasta ahora. Se va desbloqueando al superar ejercicios.'],
-['🔥','Tu racha','Se enciende al hacer el reto diario o superar un ejercicio. Repetir uno ya completado no cuenta. Haz la nota del día antes de practicar, en frío.'],
-['🎧','Y además','Práctica libre (se abre al completar el reto diario), Biblioteca para escuchar sonidos, Estadísticas para ver tu progreso y Guardar progreso para hacer una copia de seguridad.']];
+['fork','Bienvenido a Afina','Entrena tu oído unos minutos al día. Sube el volumen o ponte auriculares.'],
+['training','Dos recorridos','En Entrenamiento guiado, el oído absoluto reconoce notas sin referencia y el relativo, intervalos, acordes y escalas. Cada uno tiene su progreso.'],
+['stats','Cómo avanzar','10 preguntas; con 8 aciertos superas el ejercicio y con 3 fallos se repite. Si ya lo dominas y crees que el ejercicio resulta demasiado básico, márcalo con la estrella.'],
+['info','Aprende de cada respuesta','Desliza la tarjeta hacia arriba para ver las notas y comparar lo que sonó con lo que elegiste.'],
+['trophy','Reto diario y racha','El reto mezcla lo aprendido. Mientras esté a medias, lo demás queda bloqueado. Completarlo o superar un ejercicio nuevo mantiene la racha.'],
+['notes','Explora','En la Biblioteca escuchas cualquier sonido y eliges la nota tocando su nombre. La Práctica libre se abre al completar el reto.']];
 function tutorial(i=0){const b=pop(),o=b.parentNode,[ico,title,text]=TUT[i],last=i===TUT.length-1;o.onclick=null;b.className='tut';o.setAttribute('aria-label',title);
 const end=()=>{S.tut=true;save();closePop()};
-el('div',ico,b).className='ico';el('h3',title,b);el('p',text,b);
+el('div','',b).className='ico i-'+ico;el('h3',title,b);el('p',text,b);
 const d=el('div','',b);d.className='dots';d.setAttribute('aria-label','Paso '+(i+1)+' de '+TUT.length);TUT.forEach((x,k)=>el('i','',d).className=k===i?'on':'');
 el('button',last?'Empezar':'Siguiente',b,()=>last?end():tutorial(i+1)).className='card';
 if(i)el('button','Atrás',b,()=>tutorial(i-1)).className='act';
