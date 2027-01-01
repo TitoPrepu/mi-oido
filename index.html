@@ -227,7 +227,7 @@ button:disabled{opacity:.45}button:focus-visible,select:focus-visible,summary:fo
 #splash{background:#071333}
 #pop[aria-label="Bienvenido a Afina"] .tut>.ico{font-size:0;height:72px;border-radius:18px;width:72px;margin:4px auto;background:#071333 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22120%2070%20272%20376%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M196%20110V250a60%2060%200%200%200%20120%200V110%22/%3E%3Cpath%20d%3D%22M256%20310V394%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22398%22%20r%3D%2230%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") center/52px 52px no-repeat}
 @media (prefers-reduced-motion:reduce){#splash{animation-duration:.6s;animation-timing-function:step-end}button{transition:none!important}}
-#lib,.lib-head{touch-action:none}.lib-head p{cursor:ew-resize;user-select:none}
+#lib,.lib-head{touch-action:none}.lib-head p{user-select:none}
 .lib-head p.pick{cursor:pointer}.lib-head p.pick b::after{content:' ▾';font-size:.7em;opacity:.7}
 .piano{position:relative;display:flex;gap:3px;height:170px;margin:12px 0;touch-action:manipulation}
 #pop .piano button{margin:0;padding:0;min-width:0;white-space:pre-line;font-size:.75rem;line-height:1.25;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border:1px solid #071333;border-radius:0 0 8px 8px}
@@ -236,6 +236,8 @@ button:disabled{opacity:.45}button:focus-visible,select:focus-visible,summary:fo
 #pop .piano button[aria-pressed=true]{background:#35c5ce;color:#071333;font-weight:800}
 .tut>.ico:not(.i-fork){width:56px;height:56px;margin:6px auto;background:var(--acc);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .i-training{--m:var(--i-training)}.i-stats{--m:var(--i-stats)}.i-info{--m:var(--i-info)}.i-trophy{--m:var(--i-trophy)}.i-notes{--m:var(--i-notes)}
+#know{display:none!important}
+.i-flame{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 0 2 1 3 2 3 1-2 1-5 1-8z'/%3E%3C/svg%3E")}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="120 70 272 376" width="87" height="120"><g fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"><path d="M196 110V250a60 60 0 0 0 120 0V110"/><path d="M256 310V394"/></g><circle cx="256" cy="398" r="30" fill="#fff"/></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><button id="help" aria-label="Ver la explicación de esta pantalla" hidden>?</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
 <p id="info"></p><div id="home"></div><div id="pick" hidden></div><div id="foot"><button id="bk" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H3V3z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>Guardar progreso</button><button id="sh" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button></div><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
@@ -561,15 +563,13 @@ if(key==='ch'||key==='ctx'){const seg=el('div','',extra);seg.className='seg';seg
 // each chord card keeps its own playing style and inversion
 const libSet={},libOpt=(key,j)=>libSet[key+j]=libSet[key+j]||{inv:0};
 document.addEventListener('click',e=>{if(libBox.hidden||libSmall||libBox.contains(e.target)||e.target.closest('#pop,[class*=tip],[class*=hint]'))return;const f=libBox.querySelector('.fold-b');if(f)f.click()},true);
-// swipe down folds the bar (up unfolds it); sliding sideways over the note runs through the notes
+// swipe down folds the bar, up unfolds it
 let drag=null,dragged=false;
-libBox.addEventListener('pointerdown',e=>{dragged=false;drag={x:e.clientX,y:e.clientY,mid:e.target.closest('.lib-head p'),axis:'',from:libPc,pc:libPc}});
+libBox.addEventListener('pointerdown',e=>{dragged=false;drag={x:e.clientX,y:e.clientY,axis:''}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';
-if(drag.axis==='x'&&drag.mid){dragged=true;drag.pc=((drag.from+Math.trunc(dx/24))%12+12)%12;drag.mid.querySelector('b').textContent=libName(drag.pc)}});
+if(!drag.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)drag.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';});
 addEventListener('pointerup',e=>{if(!drag)return;const d=drag,dy=e.clientY-d.y;drag=null;
-if(d.axis==='x'&&d.mid){if(d.pc!==libPc){libPc=d.pc;study()}}
-else if(d.axis==='y'&&(libSmall?dy<-30:dy>40)){dragged=true;const f=libBox.querySelector('.fold-b');if(f)f.click()}});
+if(d.axis==='y'&&(libSmall?dy<-30:dy>40)){dragged=true;const f=libBox.querySelector('.fold-b');if(f)f.click()}});
 addEventListener('pointercancel',()=>drag=null);
 // a swipe must not also count as a tap on whatever it started on
 libBox.addEventListener('click',e=>{if(dragged&&e.isTrusted){dragged=false;e.stopPropagation();e.preventDefault()}},true);
@@ -853,12 +853,13 @@ const next=list.find(x=>!(S.tips||{})[x[0]]);if(next){tipSeen=screen;showTip(nex
 $('help').onclick=()=>{const list=screenTips(),run=i=>{if(list[i])showTip(list[i],()=>run(i+1))};run(0)};
 // welcome tutorial: shown on first launch, can be replayed from home
 const TUT=[
-['fork','Bienvenido a Afina','Entrena tu oído unos minutos al día. Sube el volumen o ponte auriculares.'],
-['training','Dos recorridos','En Entrenamiento guiado, el oído absoluto reconoce notas sin referencia y el relativo, intervalos, acordes y escalas. Cada uno tiene su progreso.'],
-['stats','Cómo avanzar','10 preguntas; con 8 aciertos superas el ejercicio y con 3 fallos se repite. Si ya lo dominas y crees que el ejercicio resulta demasiado básico, márcalo con la estrella.'],
-['info','Aprende de cada respuesta','Desliza la tarjeta hacia arriba para ver las notas y comparar lo que sonó con lo que elegiste.'],
-['trophy','Reto diario y racha','El reto mezcla lo aprendido. Mientras esté a medias, lo demás queda bloqueado. Completarlo o superar un ejercicio nuevo mantiene la racha.'],
-['notes','Explora','En la Biblioteca escuchas cualquier sonido y eliges la nota tocando su nombre. La Práctica libre se abre al completar el reto.']];
+['fork','Bienvenido a Afina','Aquí aprenderás a reconocer sonidos de oído. Bastan unos minutos al día. Sube el volumen o ponte auriculares.'],
+['training','Dos tipos de oído','El absoluto es saber qué nota suena sin compararla con otra. El relativo es reconocer la distancia entre notas: intervalos, acordes y escalas. Se practican por separado en «Entrenamiento guiado».'],
+['stats','Cómo superar un ejercicio','Son 10 preguntas y necesitas 8 aciertos. Si ya lo dominas y crees que el ejercicio resulta demasiado básico, tócalo en el camino y marca la estrella.'],
+['info','Después de responder','Abajo aparece el resultado. Deslízalo hacia arriba para ver las notas y, si has fallado, comparar lo que sonó con lo que elegiste.'],
+['trophy','Reto diario','Empieza con una nota y sigue con preguntas de lo que ya has superado. Una vez empezado, no podrás usar el entrenamiento guiado, la Biblioteca ni la Práctica libre hasta terminarlo.'],
+['flame','Tu racha','Cuenta los días seguidos que practicas. Suma al responder la nota del reto o al superar un ejercicio por primera vez.'],
+['notes','Para explorar','En la Biblioteca puedes escuchar cualquier sonido; toca el nombre de la nota para cambiarla. La Práctica libre, sin límite de preguntas, se abre al completar el reto.']];
 function tutorial(i=0){const b=pop(),o=b.parentNode,[ico,title,text]=TUT[i],last=i===TUT.length-1;o.onclick=null;b.className='tut';o.setAttribute('aria-label',title);
 const end=()=>{S.tut=true;save();closePop()};
 el('div','',b).className='ico i-'+ico;el('h3',title,b);el('p',text,b);
