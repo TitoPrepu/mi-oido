@@ -342,7 +342,7 @@ tone(m,at,1.5,0,.22);wave(at-ctx.currentTime+1.5,$('go'));note={pc,cold:p.cold,o
 timer=setTimeout(()=>{note.open=true;note.start=Date.now();$('msg').textContent='¿Qué nota es?';
 const f=$('fill');$('bar').hidden=false;f.style.transition='none';f.style.width='100%';f.offsetWidth;f.style.transition='width '+sec+'s linear';f.style.width='0';timer=setTimeout(()=>answerAP(null),sec*1000)},(at-ctx.currentTime)*1000)};
 function answerAP(a){if(!note||!note.open)return;clearTimeout(timer);$('bar').hidden=true;const{pc,cold,start}=note;note=null;
-const r={d:today(),pc,a,ok:a===pc,cold,s:(Date.now()-start)/1000};const before=history_('ap'+N[pc]);(prac?S.apx:S.ap).push(r);note_('ap'+N[pc],r.ok,before);mark('ap'+N[pc],r.ok);S.apx=S.apx.slice(-3000);save();
+const r={d:today(),pc,a,ok:a===pc,cold,s:(Date.now()-start)/1000};const before=history_('ap'+N[pc]);(prac?S.apx:S.ap).push(r);log_('ap',pc,r.ok,start);note_('ap'+N[pc],r.ok,before);mark('ap'+N[pc],r.ok);S.apx=S.apx.slice(-3000);save();
 const m=(S.pend[slotN()]||{}).m;if(prac)S.pend.freeNote={...S.pend.freeNote,a,ok:r.ok};else delete S.pend.dayNote;save();show();feedback(r.ok,$('wheel'));flame();}
 function paint(r){wheel.forEach((b,i)=>{b.disabled=(!prac&&!!done())||!notePool().includes(i);b.classList.toggle('ok',!!r&&i===r.pc);b.classList.toggle('bad',!!r&&!r.ok&&i===r.a)})}
 const passed=L=>['done','mastered'].includes((S.les[L.id]||{}).st);
@@ -476,7 +476,7 @@ else{if(q.key==='ap')S.apx.push({d:today(),pc:q.i,a:j,ok,s:0,cold:false});
 else{const X=prac?S.exx:S.ex;X[k]=[...(X[k]||[]),+ok].slice(-50);
 if(!ok){const v2=SETS[jk][ji][1],a=new Set(set[q.i][1].map(n=>n%12)),b=new Set(v2.map(n=>n%12)),dist=q.key==='int'?Math.abs(v2[0]-set[q.i][1][0]):Math.max([...a].filter(n=>!b.has(n)).length,[...b].filter(n=>!a.has(n)).length),ek=(prac?'f':'d')+q.key,e=S.err[ek]||[0,0];S.err[ek]=[e[0]+dist,e[1]+1]}}
 if(!prac)S.day={[today()]:[...(S.day[today()]||[]),tab]}}
-save();renderQ();feedback(ok,$('grid'));
+log_(q.key,q.i,ok,q.t0);save();renderQ();feedback(ok,$('grid'));
 if(view==='day'){$('msg').textContent+=' Llevas '+count(tab)+' de 5.';if(solved(tab))dayNext()}
 if(view==='les'){const R=S.run[cur.id]||{n:0};if(R.n>=LEN||lost(R))$('nx').textContent='Ver resultado';}
 lock();stats()}
@@ -698,6 +698,21 @@ old.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-100%)
 nw.animate([{transform:'translateY(100%) scale(.8)',opacity:0},{transform:'translateY(-18%) scale(1.3)',opacity:1,offset:.55},{transform:'translateY(6%) scale(.92)',offset:.78},{transform:'translateY(0) scale(1)',opacity:1}],{delay:800,duration:600,easing:'ease-out',fill:'both'});
 o.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.87},{opacity:0}],{duration:3000,fill:'forwards'});setTimeout(()=>o.remove(),3000)}
 const lost=R=>!!R&&R.n-R.ok>=3;
+// ---- training log (S.log), the base for progress, history and achievements ----
+// One entry per real activity: a lesson round, the daily challenge of a date, or a stretch of free
+// practice (a pause over 15 min starts another). Nothing from before S.log.since is ever invented.
+// {id,d:'YYYY-MM-DD',m:'les'|'day'|'free'|'err',t:start,e:last answer,a:active ms,l:lesson,r:'pass'|'fail',
+//  k:{ap|int|ch|sc|ctx:[answered,right]},i:{content:[answered,right]}}
+const LOG=()=>S.log||(S.log={v:1,since:today(),s:[]});
+function log_(key,i,ok,from){const log=LOG(),now=Date.now(),d=today(),les=view==='les',m=les?'les':view==='day'?'day':tab==='er'?'err':'free',R=les&&S.run[cur.id];
+let x=les?log.s.find(e=>R&&e.id===R.sid):[...log.s].reverse().find(e=>e.m===m&&e.d===d&&(m==='day'||now-e.e<9e5));
+if(!x){x={id:now.toString(36)+log.s.length,d,m,t:now,e:0,a:0,k:{},i:{}};if(les){x.l=cur.id;if(R)R.sid=x.id}log.s.push(x)}
+// active time: gaps between answers, never counting more than a minute for one
+x.a+=Math.max(0,Math.min(now-(x.e||from||now),6e4));x.e=now;
+const spec=key==='inv'?'ch':key,item=key==='ap'?'ap:'+N[i]:key+':'+SETS[key][i][0];
+for(const[o,n]of[[x.k,spec],[x.i,item]]){const c=o[n]||(o[n]=[0,0]);c[0]++;c[1]+=+ok}
+if(R&&(R.n>=LEN||lost(R)))x.r=R.ok>=8?'pass':'fail';
+if(log.s.length>3000)log.s.splice(0,log.s.length-3000)}
 function record(ok){const id=cur.id,r=S.les[id]=get(id),R=S.run[id]=S.run[id]||{n:0,ok:0};if(R.was===undefined)R.was=r.st==='done';r.n++;r.ok+=+ok;R.n++;R.ok+=+ok;R.h=[...(R.h||[]),+ok];r.last=today();r.hist=[...r.hist,+ok].slice(-20);S.at[cur.t]=S.at[atKey(cur.t)]=id;
 if(R.n===LEN||lost(R)){const pass=R.ok>=8;if(pass){if(!R.was)S.lesd={...S.lesd,[today()]:1};r.st='done';$('tools').hidden=true}r.box=pass?Math.min((r.box||0)+1,5):1;const d=new Date();d.setDate(d.getDate()+[0,1,3,7,14,30][r.box]);r.due=d.toLocaleDateString('sv')}}
 function finish(){queueMicrotask(sheet);const R_=S.run[cur.id];if(R_&&R_.n){const R2={n:R_.n,ok:R_.ok};queueMicrotask(()=>ring(R2))}top_();const R=S.run[cur.id],p=Math.round(100*R.ok/R.n),n=nextRec(cur.t,cur);
@@ -941,6 +956,7 @@ e.stopImmediatePropagation();e.preventDefault();if(pressing)return;setTimeout(()
 addEventListener('touchstart',()=>{},{passive:true});
 if(history.state&&history.state.d)history.go(-history.state.d);
 show();
+LOG();save();
 if(!S.tut)tutorial();
 </script><script>
 // a newer version on the server? compare its code with the code that is running
