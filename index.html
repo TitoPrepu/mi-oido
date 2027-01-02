@@ -273,6 +273,20 @@ button:disabled{opacity:.45}button:focus-visible,select:focus-visible,summary:fo
 #lib .seg{margin:5px 0 0}#lib .seg button{min-height:38px}#lib .lib-head button{border:1px solid var(--line);background:var(--bg)}
 nav button[aria-pressed=true],#lib .arp[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on)}
 @media (prefers-reduced-motion:reduce){#play.playing,#res>b::before{animation:none}#play.playing{box-shadow:0 0 0 8px #35c5ce66}#fill,#segs i,#grid>button{transition:none}}
+/* phase 2.1: navy leads, turquoise marks what is active or sounding, violet stays secondary */
+.pi{background:#35c5ce!important}.pi::after{border-left-color:#071333!important}.pi b{background:#071333!important}
+#pick h2,#pop h3,.who{color:var(--ink)}.tut>.ico:not(.i-fork){background:#35c5ce}
+#res .hear{border:1.5px solid var(--line);background:var(--key);min-height:48px;display:flex;align-items:center;justify-content:center;font-size:.9rem;white-space:nowrap;padding:8px 4px}
+#res .hear.playing,.listen.playing{border-color:#35c5ce}#res .hear .pi{margin-right:6px;flex:none}
+#res>b{font-size:1.3rem;line-height:1.3}#res>p{color:var(--muted);font-size:.9rem}#res .pair{margin:10px 0 2px}
+#res{max-height:84vh;max-height:84dvh}#res .more,#res .top{min-height:44px;margin-bottom:0}#res .go{margin-top:10px}
+.songplay,.row .songplay{background:#35c5ce;box-shadow:0 4px 0 #1f8a91}.songplay:active{box-shadow:0 1px 0 #1f8a91}.songplay i{background:#071333;color:#35c5ce}
+.song{background:#35c5ce14}
+.seg button,#lib .seg button,#lib .lib-head button,header button,nav button{min-height:44px}#lib .lib-head button{width:44px;height:44px}#lib .arp{min-height:44px}
+.card,#next,#start,#nx,.act,header button,nav button,#grid>button,#res .hear,#res .go{border-radius:14px}
+[role=button]:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #35c5ce;outline-offset:2px}
+@media (max-width:340px){#res .hear{font-size:.8rem}#res .hear:not(:only-child) .pi{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="120 70 272 376" width="87" height="120"><g fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"><path d="M196 110V250a60 60 0 0 0 120 0V110"/><path d="M256 310V394"/></g><circle cx="256" cy="398" r="30" fill="#fff"/></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><button id="help" aria-label="Ver la explicación de esta pantalla" hidden>?</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
 <p id="info"></p><div id="home"></div><div id="pick" hidden></div><div id="foot"><button id="bk" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H3V3z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>Guardar progreso</button><button id="sh" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button></div><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
@@ -416,6 +430,8 @@ let sy=null,atTop=true;r.addEventListener('touchstart',e=>{sy=e.touches[0].clien
 r.addEventListener('touchend',e=>{if(sy===null)return;const dy=e.changedTouches[0].clientY-sy,shown=r.classList.contains('open');sy=null;if(!shown&&dy<-40)open(true);else if(shown&&atTop&&dy>60)open(false)},{passive:true});
 ['touchmove','wheel'].forEach(t=>bg.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 const nx=$('nx');if(!nx.hidden&&nx.offsetParent)el('button',nx.textContent,r,()=>nx.click()).className='go';
+r.querySelectorAll('.tap,.hearbox').forEach(x=>{x.tabIndex=0;x.setAttribute('role','button');x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}}});
+r.onkeydown=e=>{if(e.key==='Escape')open(false)};
 document.body.style.paddingBottom=r.offsetHeight+'px';document.body.classList.add('sheeted');document.body.classList.toggle('has-go',!!r.querySelector('.go'));
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)r.animate([{translate:'0 100%'},{translate:'0 0'}],{duration:460,easing:'cubic-bezier(.22,.8,.24,1)'});
 if(!(S.tips||{}).sheet)setTimeout(()=>{if(r.isConnected&&!$('pop')&&!r.classList.contains('open'))showTip(['sheet','#res','Desliza esta tarjeta hacia arriba para ver las notas y comparar lo que sonó con lo que elegiste.'])},900)}
@@ -787,7 +803,9 @@ function lock(){$('nav').classList.toggle('lib',learn);$('steps').hidden=view!==
 let inLes=null,lastScreen='';const top_=()=>window.scrollTo(0,0);
 try{history.scrollRestoration='manual'}catch(e){}
 const drop=id=>{delete S.run[id];delete S.pend['les:'+id]};
-S.run={};Object.keys(S.pend).forEach(k=>{if(k.startsWith('les:'))delete S.pend[k]});
+// an unfinished round survives closing the app; only discard what no longer matches an exercise
+S.run=S.run||{};Object.keys(S.run).forEach(id=>{if(!LES[id]){delete S.run[id];delete S.pend['les:'+id]}});
+Object.keys(S.pend).forEach(k=>{if(!k.startsWith('les:'))return;const id=k.slice(4),x=S.pend[k];if(!S.run[id]||!x||!SETS[x.key]||!SETS[x.key][x.i])delete S.pend[k];else if(!x.done)delete x.t0});
 let lastView;
 // going deeper slides in from the right, going back from the left
 const depth=v=>v==='home'?0:v==='les'?3:v==='path'?2:1;
@@ -798,7 +816,7 @@ function slide(){if(view===lastView)return;const back=depth(view)<depth(lastView
 .forEach(c=>c.animate([{opacity:0,translate:(back?-40:40)+'px 0'},{opacity:1,translate:'0 0'}],{duration:240,easing:'ease-out'}))}
 // the streak needs a whole lesson. Days already earned with the old rule (before today) are kept.
 if(!S.oldDays){S.oldDays=[...new Set(S.ap.map(r=>r.d))].filter(d=>d<today());if(S.flamed===today()&&!((S.days||{})[today()]||(S.lesd||{})[today()]))delete S.flamed;save()}
-function show(){wheel.forEach((b,i)=>b.textContent=noteName(i));queueMicrotask(sheet);queueMicrotask(slide);planTip();libPast=false;libBox.hidden=true;$('grid').style.paddingBottom='';player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;const from=inLes;if(inLes&&inLes!==here){drop(inLes);save()}inLes=here;const screen=[view,view==='les'?cur.id:view==='path'?trk==='abs':tab].join();if(screen!==lastScreen){lastScreen=screen;top_()}$('dir').replaceChildren(...DIRS);closePop();fix();clearTimeout(timer);note=null;q=null;$('bar').hidden=true;live.forEach(o=>{try{o.stop()}catch(e){}});
+function show(){wheel.forEach((b,i)=>b.textContent=noteName(i));queueMicrotask(sheet);queueMicrotask(slide);planTip();libPast=false;libBox.hidden=true;$('grid').style.paddingBottom='';player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;if(here&&here!==inLes&&S.run[here]&&S.run[here].n)toast('Sigues donde lo dejaste: '+S.run[here].n+' de '+LEN+' respondidas');const from=inLes;if(inLes&&inLes!==here){drop(inLes);save()}inLes=here;const screen=[view,view==='les'?cur.id:view==='path'?trk==='abs':tab].join();if(screen!==lastScreen){lastScreen=screen;top_()}$('dir').replaceChildren(...DIRS);closePop();fix();clearTimeout(timer);note=null;q=null;$('bar').hidden=true;live.forEach(o=>{try{o.stop()}catch(e){}});
 prac=view==='free';learn=view==='learn';const isHome=view==='home',les=view==='les',lesson=view==='day'||prac||learn,d=done();
 if(les&&cur.key==='ctx')$('ctx').value='1';
 $('title').textContent=les?cur.name:view==='path'?(trk==='abs'?'Oído absoluto':'Oído relativo'):TITLE[view];
@@ -821,7 +839,7 @@ $('msg').textContent=a?(p.ok?'Correcto: ':'Era ')+N[p.pc]+'.':prac?'Práctica li
 if(prac&&notePool().length<2)$('msg').textContent='Supera o domina ejercicios de oído absoluto con al menos dos notas para practicar aquí.';
 if(view==='day'&&d){$('ex').hidden=false;$('play').hidden=true;dayNext()}}
 else if(learn)study();else if(used){$('msg').textContent='Ya has hecho las 5 de hoy.';dayNext()}
-else if(lesson||les){const p=S.pend[slot()];if(p&&SETS[p.key]&&SETS[p.key][p.i]&&(!pooled()||p.done||allowed(p))){q=p;if(pooled()&&!q.done)q.opts=options(pool(tab));renderQ();if(les&&q.done&&(S.run[cur.id]||{}).n>=LEN)$('nx').textContent='Ver resultado'}else if(les&&!S.run[cur.id])intro();else nextQ()}
+else if(lesson||les){const p=S.pend[slot()];if(p&&SETS[p.key]&&SETS[p.key][p.i]&&(!pooled()||p.done||allowed(p))){q=p;if(pooled()&&!q.done)q.opts=options(pool(tab));renderQ();if(les&&q.done&&(S.run[cur.id]||{}).n>=LEN)$('nx').textContent='Ver resultado'}else if(les&&!S.run[cur.id])intro();else if(les&&(S.run[cur.id].n>=LEN||lost(S.run[cur.id])))return finish();else nextQ()}
 if(view==='path'){const n=[...$('path').querySelectorAll('.node')].find(x=>x.dataset.id===from)||$('path').querySelector('.node.rec');if(n)n.scrollIntoView({block:'center'})}}
 const pct=r=>r.length?Math.round(100*r.filter(Boolean).length/r.length)+' %':'sin datos';
 const table=rows=>'<table>'+rows.map(r=>'<tr><td>'+r.join('</td><td>')+'</td></tr>').join('')+'</table>';
