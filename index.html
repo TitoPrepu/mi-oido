@@ -297,6 +297,23 @@ nav button[aria-pressed=true],#lib .arp[aria-pressed=true]{background:var(--prim
 .node.done:not(.int,.ch,.sc) button,.node.mastered:not(.int,.ch,.sc) button{border-color:var(--ok)}
 .node.rec button{background:var(--primary);color:#fff;box-shadow:0 0 0 4px var(--bg),0 0 0 7px #35c5ce}
 .node.rec span{font-weight:800}.node.locked button{border-style:dashed}.node span{color:var(--muted)}.node.rec span{color:var(--ink)}
+/* progress panel */
+.ptabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 12px;scrollbar-width:none}.ptabs button,.chips2 button{flex:none;min-height:44px;padding:8px 14px;border-radius:99px!important;border:1px solid var(--line);background:var(--key);font-size:.85rem}
+.ptabs button[aria-pressed=true],.chips2 button[aria-pressed=true]{background:#35c5ce;border-color:#35c5ce;color:#071333}.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pc{background:var(--key);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 12px}.pc h3,h3.sub{margin:0 0 8px;font-size:1.05rem}h3.sub{margin:18px 0 8px}.pc p{margin:8px 0}.pc small{display:block;color:var(--muted)}
+.phero{display:flex;text-align:center}.phero div{flex:1}.phero b{display:block;font-size:2.4rem;line-height:1.2}
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.ptiles div{border-top:1px solid var(--line);padding-top:8px;text-align:center}.ptiles b{font-size:1.25rem;display:block}
+.pchart{width:100%;fill:var(--muted);font-size:10px}.pchart .grid{stroke:var(--line);fill:none}.pchart .line{stroke:#35c5ce;stroke-width:3;stroke-linecap:round}.pchart circle{fill:#35c5ce}.pchart .val{fill:var(--ink);font-weight:800}
+.pbars{display:flex;align-items:flex-end;gap:2px;height:80px}.pbars i{flex:1;background:#35c5ce;border-radius:3px 3px 0 0}.pbars .z{background:var(--line)}
+.sh{display:flex;justify-content:space-between;align-items:center}.sh h3{margin:0}.sh>b{font-size:1.4rem}
+.pbar{display:block;height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0}.pbar i{display:block;height:100%}
+.lv{display:inline-block;padding:2px 10px;border-radius:99px;border:1.5px solid #35c5ce;font-size:.8rem;font-weight:800;margin-right:4px}.tip{border-left:5px solid #35c5ce}.pempty{color:var(--muted);text-align:center}
+.ses{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin:0 0 8px;padding:12px 14px;background:var(--key);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px}.ses b,.ses small{display:block}.ses small{color:var(--muted);font-weight:400}
+#prog .link{background:none;border:0;min-height:44px;min-width:44px;text-decoration:underline}.item{display:flex;justify-content:space-between}
+.pbadges{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pbadge{background:var(--key);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}.pbadge i{display:flex;margin:0 auto 6px;width:52px;height:52px;align-items:center;justify-content:center;border-radius:50%;border:2px dashed var(--line);font-style:normal;font-size:1.3rem}
+.pbadge.got i{border:0;background:var(--c);color:#fff;font-size:1.8rem}.pbadge b,.pbadge small{display:block}.pbadge small{color:var(--muted);font-size:.75rem;margin-top:3px}
+.pcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:10px 0}.pcal span:not(:empty){aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:.85rem;border:2px solid transparent}.pcal .on{background:#35c5ce;color:#071333;font-weight:800}.pcal .half{border-color:#35c5ce!important}.pcal .now{outline:2px solid var(--ink)}
+main:has(#prog:not([hidden])) #msg{display:none}
 </style></head><body><div id="splash" aria-hidden="true"><svg viewBox="120 70 272 376" width="87" height="120"><g fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"><path d="M196 110V250a60 60 0 0 0 120 0V110"/><path d="M256 310V394"/></g><circle cx="256" cy="398" r="30" fill="#fff"/></svg><b>Afina</b><span>by Daniel Casas</span></div><main>
 <header><button id="back">‹ Inicio</button><h1 id="title">Afina</h1><span><button id="gen">Estadísticas</button><button id="help" aria-label="Ver la explicación de esta pantalla" hidden>?</button><span id="tools" hidden><span id="mark" role="img">★</span><button id="know">Ya lo domino</button></span></span></header>
 <p id="info"></p><div id="home"></div><div id="pick" hidden></div><div id="foot"><button id="bk" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v13H3V3z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg>Guardar progreso</button><button id="sh" class="act"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir</button></div><div id="steps" class="steps" hidden></div><div id="segs" role="img" hidden></div><div id="path"></div><nav id="nav"></nav>
@@ -712,6 +729,7 @@ x.a+=Math.max(0,Math.min(now-(x.e||from||now),6e4));x.e=now;
 const spec=key==='inv'?'ch':key,item=key==='ap'?'ap:'+N[i]:key+':'+SETS[key][i][0];
 for(const[o,n]of[[x.k,spec],[x.i,item]]){const c=o[n]||(o[n]=[0,0]);c[0]++;c[1]+=+ok}
 if(R&&(R.n>=LEN||lost(R)))x.r=R.ok>=8?'pass':'fail';
+setTimeout(()=>checkAch(),1200);
 if(log.s.length>3000)log.s.splice(0,log.s.length-3000)}
 function record(ok){const id=cur.id,r=S.les[id]=get(id),R=S.run[id]=S.run[id]||{n:0,ok:0};if(R.was===undefined)R.was=r.st==='done';r.n++;r.ok+=+ok;R.n++;R.ok+=+ok;R.h=[...(R.h||[]),+ok];r.last=today();r.hist=[...r.hist,+ok].slice(-20);S.at[cur.t]=S.at[atKey(cur.t)]=id;
 if(R.n===LEN||lost(R)){const pass=R.ok>=8;if(pass){if(!R.was)S.lesd={...S.lesd,[today()]:1};r.st='done';$('tools').hidden=true}r.box=pass?Math.min((r.box||0)+1,5):1;const d=new Date();d.setDate(d.getDate()+[0,1,3,7,14,30][r.box]);r.due=d.toLocaleDateString('sv')}}
@@ -841,7 +859,7 @@ function slide(){if(view===lastView)return;const back=depth(view)<depth(lastView
 .forEach(c=>c.animate([{opacity:0,translate:(back?-40:40)+'px 0'},{opacity:1,translate:'0 0'}],{duration:240,easing:'ease-out'}))}
 // the streak needs a whole lesson. Days already earned with the old rule (before today) are kept.
 if(!S.oldDays){S.oldDays=[...new Set(S.ap.map(r=>r.d))].filter(d=>d<today());if(S.flamed===today()&&!((S.days||{})[today()]||(S.lesd||{})[today()]))delete S.flamed;save()}
-function show(){wheel.forEach((b,i)=>b.textContent=noteName(i));queueMicrotask(sheet);queueMicrotask(slide);planTip();libPast=false;libBox.hidden=true;$('grid').style.paddingBottom='';player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;
+function show(){queueMicrotask(()=>renderProg());wheel.forEach((b,i)=>b.textContent=noteName(i));queueMicrotask(sheet);queueMicrotask(slide);planTip();libPast=false;libBox.hidden=true;$('grid').style.paddingBottom='';player.pause();document.querySelectorAll('.songhint').forEach(x=>x.remove());if((view==='les'||view==='learn')&&dayOpen()){view='home';toast(BUSY)}if(S.pendDay!==today()){Object.keys(S.pend).forEach(k=>{if(k.startsWith('day:'))delete S.pend[k]});S.pendDay=today();save()}if(view==='free'&&!dayOver())view='home';const here=view==='les'?cur.id:null;
 if(here||['learn','free','day'].includes(view))Object.keys(S.run).forEach(id=>{if(id!==here){delete S.run[id];delete S.pend['les:'+id];save()}});if(here&&here!==inLes&&S.run[here]&&S.run[here].n)toast('Sigues donde lo dejaste: '+S.run[here].n+' de '+LEN+' respondidas');const from=inLes;if(inLes&&inLes!==here){drop(inLes);save()}inLes=here;const screen=[view,view==='les'?cur.id:view==='path'?trk==='abs':tab].join();if(screen!==lastScreen){lastScreen=screen;top_()}$('dir').replaceChildren(...DIRS);closePop();fix();clearTimeout(timer);note=null;q=null;$('bar').hidden=true;live.forEach(o=>{try{o.stop()}catch(e){}});
 prac=view==='free';learn=view==='learn';const isHome=view==='home',les=view==='les',lesson=view==='day'||prac||learn,d=done();
 if(les&&cur.key==='ctx')$('ctx').value='1';
@@ -956,7 +974,79 @@ e.stopImmediatePropagation();e.preventDefault();if(pressing)return;setTimeout(()
 addEventListener('touchstart',()=>{},{passive:true});
 if(history.state&&history.state.d)history.go(-history.state.d);
 show();
-LOG();save();
+// own scope, so its helper names cannot clash with the rest of the app
+(()=>{
+// ---- progress panel: reads S.log and the existing day records, never makes data up ----
+const SPEC={ap:['Oído absoluto','#35c5ce'],int:['Intervalos','#f2b705'],ch:['Acordes','#e4572e'],sc:['Escalas','#8b4fc9'],ctx:['Acordes en contexto','#7761e8']};
+const MODES={les:'Lección',day:'Reto diario',free:'Práctica libre',err:'Repaso de errores'},TABS_P=[['res','Resumen'],['esp','Especialidades'],['his','Historial'],['log','Logros'],['ra','Rachas']];
+const iso=d=>d.toLocaleDateString('sv'),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const fdate=d=>new Date(d+'T12:00').toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'});
+const tot=list=>list.reduce((a,x)=>{for(const[n,ok]of Object.values(x.k)){a[0]+=n;a[1]+=ok}return a},[0,0]);
+const pct=([n,ok])=>n?Math.round(100*ok/n):null,mins=ms=>ms<6e4?'<1 min':ms<36e5?Math.round(ms/6e4)+' min':(ms/36e5).toFixed(1).replace('.',',')+' h';
+// same rule as the home flame
+const activeDays=()=>new Set([...S.ap.map(r=>r.d),...Object.keys(S.days||{}),...Object.keys(S.lesd||{})]);
+function streaks(){const days=activeDays();let cur_=0,best=0,run=0,prev=null;
+for(let i=days.has(today())?0:1;days.has(ago(i));i++)cur_++;
+for(const d of[...days].sort()){const p=new Date(d+'T12:00');p.setDate(p.getDate()-1);run=prev===iso(p)?run+1:1;prev=d;best=Math.max(best,run)}
+return{cur:cur_,best,days}}
+// Mastery = accuracy of the last 100 answers (older half counts 0.5) x (0.7 + 0.3 x min(1, answers/200)).
+// A level needs 30 answers on 3 days; "Avanzado" or more also needs 4 different contents.
+function mastery(k){const list=LOG().s.filter(x=>x.k[k]).reverse(),total=list.reduce((a,x)=>[a[0]+x.k[k][0],a[1]+x.k[k][1]],[0,0]);
+let seen=0,w=0,wo=0;for(const x of list){const[n,ok]=x.k[k],take=Math.min(n,100-seen);if(take<=0)break;const f=seen<50?1:.5;w+=take*f;wo+=ok/n*take*f;seen+=take}
+const days=new Set(list.map(x=>x.d)).size,items={};list.forEach(x=>Object.entries(x.i).forEach(([id,[n,ok]])=>{if(id.split(':')[0]!==k&&!(k==='ch'&&id.startsWith('inv:')))return;const c=items[id]||(items[id]=[0,0]);c[0]+=n;c[1]+=ok}));
+const enough=total[0]>=30&&days>=3,score=w?Math.round(100*wo/w*(.7+.3*Math.min(1,total[0]/200))):0;
+let lv=score<40?0:score<55?1:score<70?2:score<85?3:4;if(Object.keys(items).length<4)lv=Math.min(lv,2);if(total[0]<100||Object.values(items).some(v=>v[0]>=5&&pct(v)<60))lv=Math.min(lv,3);
+const part=(a,b)=>list.filter(x=>x.d>ago(a)&&x.d<=ago(b)).reduce((s,x)=>[s[0]+x.k[k][0],s[1]+x.k[k][1]],[0,0]),now=part(14,0),old=part(9999,14);
+return{total,days,score,enough,lv,level:enough?['Inicial','En desarrollo','Intermedio','Avanzado','Dominio consolidado'][lv]:'Sin nivel todavía',
+trend:now[0]>=20&&old[0]>=20?pct(now)-pct(old):null,hard:Object.entries(items).filter(([,v])=>v[0]>=5&&pct(v)<80).sort((a,b)=>pct(a[1])-pct(b[1])).slice(0,3)}}
+function recommend(){const m=Object.keys(SPEC).map(k=>[k,mastery(k)]).filter(([,x])=>x.enough).sort((a,b)=>a[1].score-b[1].score);
+if(!m.length)return'Cuando tengas 30 respuestas en 3 días distintos en una especialidad, aquí verás qué practicar.';
+const up=m.find(([,x])=>x.trend>=5);return'Te recomendamos practicar <b>'+SPEC[m[0][0]][0].toLowerCase()+'</b>.'+(up?' Tus resultados en '+SPEC[up[0]][0].toLowerCase()+' están mejorando.':'')}
+// achievements: [id, category, name, requirement, current, goal]
+function achievements(){const s=LOG().s,q=tot(s)[0],best=streaks().best;let row=0,top=0;s.filter(x=>tot([x])[0]>=10).forEach(x=>{row=pct(tot([x]))>=80?row+1:0;top=Math.max(top,row)});
+const a=[['first','Constancia','Primera sesión','Completa tu primera sesión registrada',s.length,1],
+...[3,7,30].map(n=>['r'+n,'Constancia',n+' días de racha','Entrena '+n+' días seguidos',best,n]),
+...[100,500,1000].map(n=>['q'+n,'Volumen',n.toLocaleString('es')+' preguntas','Responde '+n+' preguntas',q,n]),
+['p90','Precisión','Oído fino','Un 90 % o más en una sesión de 20 preguntas o más',s.some(x=>tot([x])[0]>=20&&pct(tot([x]))>=90)?1:0,1],
+['p5','Precisión','Pulso firme','5 sesiones seguidas (de 10 preguntas o más) con un 80 % o más',top,5],
+...Object.keys(SPEC).map(k=>{const m=mastery(k);return['d'+k,'Especialización',SPEC[k][0],'Alcanza el nivel Avanzado',m.enough&&m.lv>=3?1:0,1]})];return a}
+function checkAch(quiet){S.ach=S.ach||{};const fresh=achievements().filter(a=>!S.ach[a[0]]&&a[4]>=a[5]);if(!fresh.length)return;fresh.forEach(a=>S.ach[a[0]]=today());save();
+if(!quiet)toast('🏅 Logro conseguido: '+fresh[0][2]+(fresh.length>1?' y '+(fresh.length-1)+' más':''))}
+let pTab='res',pFilter='all',pOpen=null,pShow=30,pMonth=0;
+const pcard=(html,cls='')=>'<section class="pc '+cls+'">'+html+'</section>',empty=t=>'<p class="pempty">'+t+'</p>';
+const bar=(v,c)=>'<span class="pbar"><i style="width:'+v+'%;background:'+c+'"></i></span>';
+function lineChart(){const pts=[6,5,4,3,2,1,0].map(i=>({d:ago(i),v:pct(tot(LOG().s.filter(x=>x.d===ago(i))))}));if(!pts.some(p=>p.v!==null))return empty('Aquí verás tu precisión de cada día cuando entrenes esta semana.');
+const X=i=>30+i*45,Y=v=>115-v;let g=[0,50,100].map(v=>'<path class="grid" d="M28 '+Y(v)+'H312"/><text x="0" y="'+(Y(v)+3)+'">'+v+'%</text>').join('');
+pts.forEach((p,i)=>{g+='<text x="'+X(i)+'" y="134" text-anchor="middle">'+new Date(p.d+'T12:00').toLocaleDateString('es',{weekday:'narrow'})+'</text>';
+if(p.v===null){g+='<text class="none" x="'+X(i)+'" y="'+(Y(0)-4)+'" text-anchor="middle">–</text>';return}
+if(i&&pts[i-1].v!==null)g+='<path class="line" d="M'+X(i-1)+' '+Y(pts[i-1].v)+'L'+X(i)+' '+Y(p.v)+'"/>';g+='<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="4"/><text class="val" x="'+X(i)+'" y="'+(Y(p.v)-8)+'" text-anchor="middle">'+p.v+'</text>'});
+return'<svg class="pchart" viewBox="0 0 320 140" role="img" aria-label="Precisión de los últimos siete días: '+pts.map(p=>p.v===null?'sin datos':p.v+' %').join(', ')+'">'+g+'</svg><small>– día sin entrenar</small>'}
+function monthChart(){const n=[...Array(30)].map((_,i)=>tot(LOG().s.filter(x=>x.d===ago(29-i)))[0]),max=Math.max(...n);if(!max)return empty('Aquí verás cuántas preguntas respondes cada día.');
+return'<div class="pbars" role="img" aria-label="'+n.filter(Boolean).length+' días con actividad en los últimos 30">'+n.map((v,i)=>'<i class="'+(v?'':'z')+'" style="height:'+(v?Math.max(8,100*v/max):4)+'%" title="'+fdate(ago(29-i))+': '+v+'"></i>').join('')+'</div><small>Hace 30 días · máximo '+max+' preguntas en un día · hoy</small>'}
+function trendText(){const part=(a,b)=>LOG().s.filter(x=>x.d>ago(a)&&x.d<=ago(b)),ok=l=>tot(l)[0]>=30&&new Set(l.map(x=>x.d)).size>=2;
+for(const[n,name]of[[7,'semana'],[30,'mes']]){const a=part(n,0),b=part(2*n,n);if(ok(a)&&ok(b)){const d=pct(tot(a))-pct(tot(b));return d>=5?'↗ Tu precisión ha subido '+d+' puntos respecto a la '+(n===7?'semana':'etapa de 30 días')+' anterior.':d<=-5?'↘ Tu precisión ha bajado '+-d+' puntos respecto al periodo anterior.':'→ Tu precisión se mantiene estable respecto al periodo anterior.'}}
+return'Aún no hay datos suficientes para comparar periodos (30 preguntas en 2 días de cada uno).'}
+const row=x=>{const[n,ok]=tot([x]),ks=Object.keys(x.k);return'<button class="ses" data-s="'+x.id+'" style="--c:'+(ks.length===1?SPEC[ks[0]][1]:'#35c5ce')+'"><span><small>'+fdate(x.d)+' · '+new Date(x.t).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})+'</small><b>'+MODES[x.m]+(x.l&&LES[x.l]?' · '+LES[x.l].name:'')+'</b><small>'+n+' preguntas · '+ok+' aciertos · '+pct([n,ok])+' %</small></span><small>'+mins(x.a)+' ›</small></button>'};
+function page(){const log=LOG(),s=log.s,t=tot(s),st=streaks();
+if(pTab==='res'){const tile=(v,l)=>'<div><b>'+v+'</b><small>'+l+'</small></div>';
+return pcard('<div class="phero"><div><b>'+(t[0]?pct(t)+' %':'–')+'</b><small>de aciertos</small></div><div><b>🔥 '+st.cur+'</b><small>racha actual</small></div></div><div class="ptiles">'+tile(s.length,'sesiones')+tile(t[0],'preguntas')+tile(mins(s.reduce((a,x)=>a+x.a,0)),'tiempo estimado')+tile(st.best,'mejor racha')+'</div><small>Sesiones, preguntas y tiempo se registran desde el '+fdate(log.since)+'.</small>')
++pcard('<h3>Precisión semanal</h3>'+lineChart()+'<p class="pnote">'+trendText()+'</p>')+pcard('<h3>Actividad de 30 días</h3>'+monthChart())+pcard('<h3>¿Qué debería practicar?</h3><p>'+recommend()+'</p>','tip')}
+if(pTab==='esp')return Object.entries(SPEC).map(([k,[name,c]])=>{const m=mastery(k);return pcard('<div class="sh"><h3>'+name+'</h3><b>'+(m.total[0]?pct(m.total)+' %':'–')+'</b></div>'+bar(pct(m.total)||0,c)+'<p><span class="lv">'+m.level+'</span> '+m.total[0]+' preguntas'+(m.enough?' · índice reciente '+m.score:'')+(m.trend===null?'':' · '+(m.trend>=0?'+':'')+m.trend+' puntos en 14 días')+'</p>'+(m.enough?'':'<small>Necesitas 30 respuestas en 3 días: llevas '+m.total[0]+' en '+m.days+'.</small>')+(m.hard.length?'<small>Te cuesta más: '+m.hard.map(([id,v])=>id.slice(id.indexOf(':')+1)+' ('+pct(v)+' %)').join(', ')+'</small>':''),'spec')}).join('')+'<h3 class="sub">Progreso en los ejercicios</h3>';
+if(pTab==='his'){const x=pOpen&&s.find(e=>e.id===pOpen);if(x){const[n,ok]=tot([x]);return'<button class="link" data-back>‹ Historial</button>'+pcard('<div class="phero one"><div><b>'+pct([n,ok])+' %</b><small>'+ok+' de '+n+' aciertos</small></div></div><p>'+fdate(x.d)+' · '+new Date(x.t).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})+'<br>'+MODES[x.m]+(x.l&&LES[x.l]?' · '+LES[x.l].name:'')+'<br>Duración estimada: '+mins(x.a)+(x.m==='les'?'<br>'+(x.r==='pass'?'✓ Superada':x.r==='fail'?'✕ No superada':'Ronda incompleta'):'')+'</p>')+pcard('<h3>Por contenido</h3>'+Object.entries(x.i).map(([id,[a,b]])=>'<p class="item"><span>'+id.slice(id.indexOf(':')+1)+'</span><b>'+b+'/'+a+'</b></p>').join(''))}
+const list=s.filter(e=>pFilter==='all'||e.m===pFilter).reverse();
+return'<div class="chips2">'+[['all','Todas'],['les','Lecciones'],['day','Reto diario'],['free','Práctica libre'],['err','Errores']].map(([v,n])=>'<button data-f="'+v+'" aria-pressed="'+(pFilter===v)+'">'+n+'</button>').join('')+'</div>'+(list.length?list.slice(0,pShow).map(row).join('')+(list.length>pShow?'<button class="link" data-more>Ver más</button>':''):pcard(empty('Todavía no hay sesiones aquí. Aparecerán solas cuando entrenes.')))}
+if(pTab==='log'){checkAch();const a=achievements(),got=a.filter(x=>S.ach[x[0]]).length;const col={Constancia:'#e4572e',Volumen:'#35c5ce','Precisión':'#f2b705','Especialización':'#7761e8'};
+return pcard('<h3>Has conseguido '+got+' de '+a.length+' logros</h3>'+bar(100*got/a.length,'#35c5ce'))+Object.keys(col).map(c=>'<h3 class="sub">'+c+'</h3><div class="pbadges">'+a.filter(x=>x[1]===c).map(([id,,n,req,v,goal])=>'<div class="pbadge'+(S.ach[id]?' got':'')+'" style="--c:'+col[c]+'"><i aria-hidden="true">'+(S.ach[id]?'★':'🔒')+'</i><b>'+n+'</b><small>'+req+'</small><small>'+(S.ach[id]?'Conseguido el '+fdate(S.ach[id]):goal>1?Math.min(v,goal)+' de '+goal:'Pendiente')+'</small></div>').join('')+'</div>').join('')}
+const m=new Date();m.setDate(1);m.setMonth(m.getMonth()+pMonth);const y=m.getFullYear(),mo=m.getMonth(),len=new Date(y,mo+1,0).getDate();let cells='LMXJVSD'.split('').map(d=>'<b>'+d+'</b>').join('')+'<span></span>'.repeat((m.getDay()+6)%7);
+for(let d=1;d<=len;d++){const k=iso(new Date(y,mo,d,12));cells+='<span class="'+(st.days.has(k)?'on':s.some(x=>x.d===k)?'half':'')+(k===today()?' now':'')+'" aria-label="'+d+(st.days.has(k)?', día activo':'')+'">'+d+'</span>'}
+return pcard('<div class="phero"><div><b>🔥 '+st.cur+'</b><small>racha actual</small></div><div><b>🏆 '+st.best+'</b><small>mejor racha</small></div></div>')+pcard('<div class="sh"><button class="link" data-m="-1" aria-label="Mes anterior">‹</button><h3>'+m.toLocaleDateString('es',{month:'long',year:'numeric'})+'</h3><button class="link" data-m="1" aria-label="Mes siguiente"'+(pMonth<0?'':' disabled')+'>›</button></div><div class="pcal">'+cells+'</div><small>Relleno: día que cuenta para la racha (nota del reto, reto completo o ejercicio superado por primera vez). Borde: practicaste sin sumar racha.</small>')}
+function renderProg(){let box=$('prog');if(!box){box=document.createElement('div');box.id='prog';$('stats').before(box);
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.t){pTab=d.t;pOpen=null}else if(d.f){pFilter=d.f;pShow=30}else if(d.s){pOpen=d.s}else if('back'in d)pOpen=null;else if('more'in d)pShow+=30;else if(d.m)pMonth+=+d.m;renderProg();if(d.t||d.s)scrollTo(0,0)}}
+box.hidden=view!=='stats';if(view!=='stats')return;
+box.innerHTML='<nav class="ptabs" aria-label="Secciones de progreso">'+TABS_P.map(([v,n])=>'<button data-t="'+v+'" aria-pressed="'+(pTab===v)+'">'+n+'</button>').join('')+'</nav>'+page();$('stats').hidden=pTab!=='esp'}
+Object.assign(window,{renderProg,checkAch,prog_:{SPEC,mastery,streaks,ago,recommend}});
+})();
+LOG();save();checkAch(!S.ach);S.ach=S.ach||{};save();
 if(!S.tut)tutorial();
 </script><script>
 // a newer version on the server? compare its code with the code that is running
