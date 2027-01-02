@@ -1,4 +1,4 @@
-const C='mi-oido-v6',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','icono.svg'],
+const C='mi-oido-v7',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','icono.svg'],
 MP3=['2menor','2mayor','3menor','3mayor','4justa','tritono','5justa','6menor','6mayor','7menor','7mayor','8justa'].map(n=>n+'.mp3');
 // 'reload' skips the browser's HTTP cache, so a new version is never built from old copies
 const add=(c,f)=>c.add(new Request(f,{cache:'reload'}));
